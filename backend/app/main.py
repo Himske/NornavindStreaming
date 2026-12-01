@@ -1,10 +1,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.session import init_db
+from app.routers.auth import router as auth_router
+from app.routers.user import router as user_router
 
 
 @asynccontextmanager
@@ -13,7 +16,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+load_dotenv()
+
 app = FastAPI(lifespan=lifespan)
+app.include_router(auth_router)
+app.include_router(auth_router, prefix="/api")
+app.include_router(user_router)
 
 origins = ["http://localhost", "http://localhost:8080"]
 

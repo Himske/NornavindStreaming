@@ -22,7 +22,7 @@ def test_startup_creates_database_and_sessions_persist_users(tmp_path: Path, mon
             assert database_path.exists()
             assert {
                 "users", "roles", "user_roles", "watchlist", "watch_history",
-                "subscription_plans", "user_subscriptions", "subscription_history",
+                "subscription_plans", "user_subscriptions", "subscription_history", "email_confirmation_tokens",
             } <= set(
                 inspect(engine).get_table_names()
             )

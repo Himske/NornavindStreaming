@@ -22,18 +22,56 @@ than foreign keys, so it remains available if those records are deleted.
 The history's user ID remains a foreign key. Archiving is not automatic.
 The application creates `backend/nornavind.db` and any missing tables on startup.
 The database file is local and is not committed to Git. `create_all` does not
-migrate existing tables; schema changes require a separate migration.
-For an older database whose `subscription_history` still has an `is_active`
-column, back it up and run `ALTER TABLE subscription_history DROP COLUMN
-is_active;` with SQLite 3.35 or later before using the updated archive function.
+migrate existing tables; schema changes require a separate migration. On startup,
+unique indexes on usernames and emails are also created if missing. Startup fails
+if existing duplicate values prevent creating either index; resolve duplicates
+before restarting.
 
 Use `get_session` from `app.database.session` as a FastAPI dependency for
 request-scoped database access. Commit writes explicitly; the session is closed
 after the request. Import new models in that module so their tables are registered
 before startup.
 
-Store password hashes, not plaintext passwords, in the `password` field. Hashing
-and user registration are not implemented by the model.
+Use `hash_password` and `verify_password` from `app.core.security` to store and
+check Argon2id hashes in the user's `password` field, never plaintext passwords.
+Verification returns false for a wrong password and raises for an invalid hash.
+`POST /users/register` accepts `UserCreate`, hashes the password, and returns
+status 201. Usernames and normalized emails must be unique
+using exact, case-sensitive comparisons; duplicates return 409. New accounts
+remain unconfirmed.
+
+`POST /users/login` accepts a username and password and returns a 30-minute
+HS256 JWT bearer token for confirmed users. Set `AUTH_JWT_SECRET` to a
+cryptographically random secret of at least 32 bytes before using login; do not
+commit it. Authentication failures return 401 without identifying the cause.
+`get_current_user` in `app.core.security` validates bearer tokens for protected
+routes and rejects deleted, unconfirmed, or currently locked users. JWTs are not
+revoked by a password change and otherwise remain valid until expiration unless
+the signing key changes.
+`GET /api/auth/me` returns the authenticated user's `UserResponse` when sent an
+`Authorization: Bearer <token>` header. `GET /auth/me` is also available for
+the Vite development proxy, which removes the `/api` prefix before forwarding.
+`GET /api/auth/test` is a protected test endpoint that returns an authenticated
+message; `GET /auth/test` is its Vite proxy target. Both require a bearer token.
+For users with `lockout_enabled`, five failed attempts lock login for 15 minutes.
+Successful login resets the failure count; lockout is disabled for new users by
+default. Existing unconfirmed users cannot log in, and email confirmation is
+currently only a development simulation.
+
+`app.schemas.user` defines user creation and response schemas, plus a
+development-only registration response and email confirmation request. Returning
+a confirmation token to the registering client does not prove email ownership and
+must not be used for production verification. This simulation is disabled by
+default. To enable it locally, export `ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION=true`
+before starting the server (`.env.example` is not loaded automatically). When
+enabled, registration returns `{ "user": ..., "confirmation_token": ... }`;
+send the user ID and token to `POST /users/confirm-email` to confirm. Tokens
+expire after 30 minutes, are single-use, and apply only to the email at issuance;
+only their hashes are stored. The confirmation flow requires SQLite 3.35 or
+later. Users registered before enabling the simulation do not receive tokens.
+When disabled, registration returns the normal `UserResponse` and confirmation
+returns 404.
+Request passwords and tokens use Pydantic `SecretStr`.
 
 The user, role, and subscription models use UTC timestamps for `created_at` and
 `updated_at`; `updated_at` is updated by SQLAlchemy when it emits an update.
