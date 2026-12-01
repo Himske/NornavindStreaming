@@ -8,7 +8,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import ConnectionPoolEntry
 
 import app.models.role
-import app.models.user  # noqa: F401
+import app.models.subscription
+import app.models.user
+import app.models.watch_history
+import app.models.watchlist  # noqa: F401
 from app.database.base import Base
 
 

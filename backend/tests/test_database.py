@@ -20,7 +20,12 @@ def test_startup_creates_database_and_sessions_persist_users(tmp_path: Path, mon
         with TestClient(app) as client:
             assert client.get("/").json() == {"message": "Hello from FastAPI!"}
             assert database_path.exists()
-            assert {"users", "roles", "user_roles"} <= set(inspect(engine).get_table_names())
+            assert {
+                "users", "roles", "user_roles", "watchlist", "watch_history",
+                "subscription_plans", "user_subscriptions", "subscription_history",
+            } <= set(
+                inspect(engine).get_table_names()
+            )
 
             sessions = database.get_session()
             session = next(sessions)
