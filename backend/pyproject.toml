@@ -12,3 +12,7 @@ dependencies = [
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.55.0",
 ]
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [".venv", ".ruff_cache", ".git"]
+line-length = 119

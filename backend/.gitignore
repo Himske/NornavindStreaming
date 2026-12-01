@@ -5,3 +5,7 @@ __pycache__/
 .env
 .logs/
 logs/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
