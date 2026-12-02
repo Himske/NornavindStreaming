@@ -1,0 +1,17 @@
+from fastapi import APIRouter
+
+from app.routers.tmdb import ContentId, Page, tmdb_request
+from app.services.tmdb import TMDBService
+
+router = APIRouter(prefix="/tv", tags=["tv"])
+service = TMDBService()
+
+
+@router.get("/popular")
+async def popular_tv(page: Page = 1) -> dict[str, object]:
+    return await tmdb_request(service.get_popular_tv(page))
+
+
+@router.get("/{tv_id}")
+async def tv_details(tv_id: ContentId) -> dict[str, object]:
+    return await tmdb_request(service.get_tv_details(tv_id), not_found=True)

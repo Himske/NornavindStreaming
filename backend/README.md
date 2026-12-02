@@ -73,15 +73,24 @@ When disabled, registration returns the normal `UserResponse` and confirmation
 returns 404.
 Request passwords and tokens use Pydantic `SecretStr`.
 
-`TMDBService` in `app.services.tmdb` provides asynchronous methods for daily
-trending movies, popular movies and TV, movie details, and multi-search (movies,
-TV shows, and people). It returns TMDB's JSON object unchanged, including
-pagination metadata; list and search methods use TMDB's default first page.
-Set `TMDB_READ_ACCESS_TOKEN` in the environment or `backend/.env`; the service
-uses the token as a bearer credential and does not need `TMDB_API_KEY`.
+The public TMDB-backed endpoints are:
+
+- `GET /api/movies/trending`, `/api/movies/popular`, `/api/movies/{id}`,
+  and `/api/movies/{id}/cast` (TMDB movie credits, including cast and crew).
+- `GET /api/tv/popular` and `/api/tv/{id}`.
+- `GET /api/content/search?q=batman` (movies, TV shows, and people).
+- `GET /api/people/{id}` and `/api/people/{id}/credits` (combined movie and TV credits).
+
+List and search endpoints accept `page` from 1 to 500, defaulting to 1; trending
+uses the daily time window. Search requires a nonblank `q` of at most 200
+characters. IDs must be positive integers. Responses preserve TMDB's JSON and
+pagination metadata. These paths also work without `/api` for the Vite proxy.
+Missing content returns 404; invalid parameters return 422; upstream failures
+and invalid responses return 502, timeouts return 504, and a missing token
+returns 503. Set `TMDB_READ_ACCESS_TOKEN` in the environment or `backend/.env`;
+the service uses it as a bearer credential and does not need `TMDB_API_KEY`.
 When the FastAPI app starts, `load_dotenv` loads `backend/.env` without
-overriding existing environment variables. HTTP errors, timeouts, and invalid
-responses are raised to the caller. The service does not expose API routes.
+overriding existing environment variables.
 
 The user, role, and subscription models use UTC timestamps for `created_at` and
 `updated_at`; `updated_at` is updated by SQLAlchemy when it emits an update.
