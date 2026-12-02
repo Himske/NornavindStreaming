@@ -73,6 +73,16 @@ When disabled, registration returns the normal `UserResponse` and confirmation
 returns 404.
 Request passwords and tokens use Pydantic `SecretStr`.
 
+`TMDBService` in `app.services.tmdb` provides asynchronous methods for daily
+trending movies, popular movies and TV, movie details, and multi-search (movies,
+TV shows, and people). It returns TMDB's JSON object unchanged, including
+pagination metadata; list and search methods use TMDB's default first page.
+Set `TMDB_READ_ACCESS_TOKEN` in the environment or `backend/.env`; the service
+uses the token as a bearer credential and does not need `TMDB_API_KEY`.
+When the FastAPI app starts, `load_dotenv` loads `backend/.env` without
+overriding existing environment variables. HTTP errors, timeouts, and invalid
+responses are raised to the caller. The service does not expose API routes.
+
 The user, role, and subscription models use UTC timestamps for `created_at` and
 `updated_at`; `updated_at` is updated by SQLAlchemy when it emits an update.
 `phone_number` and `lockout_end` are optional. Confirmation and lockout flags
