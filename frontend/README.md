@@ -1,16 +1,7 @@
-# React + Vite
+# Nornavind Streaming frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run `npm install` and `npm run dev` from this directory. The Vite server proxies `/api` requests to the backend at `http://localhost:8000`. Configure the backend's TMDB token to load movie lists; errors are displayed in each row.
 
-Currently, two official plugins are available:
+The shared Axios client and movie helpers live in `src/services/api.js`. Reusable layout and movie components are in `src/components/`. The home page loads the backend's trending and popular movie endpoints; movie details, search, and authentication routes are not implemented in the frontend yet.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Run `npm run lint`, `npm run build`, and `npx vitest run` to validate changes.
