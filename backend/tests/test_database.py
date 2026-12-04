@@ -9,14 +9,14 @@ from app.main import app
 from app.models.user import User
 
 
-def test_startup_creates_database_and_sessions_persist_users(tmp_path: Path, monkeypatch):
+def test_startup_uses_migrated_database_and_sessions_persist_users(tmp_path: Path, monkeypatch, upgrade_database):
     database_path = tmp_path / "test.db"
     engine = database.create_sqlite_engine(database_path)
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
 
     try:
-        User.__table__.create(engine)
         with TestClient(app) as client:
             assert client.get("/").json() == {"message": "Hello from FastAPI!"}
             assert database_path.exists()

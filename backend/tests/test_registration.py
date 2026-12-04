@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.security import verify_password
@@ -12,9 +11,10 @@ from app.main import app
 from app.models.user import User
 
 
-def test_register_user_and_reject_duplicate_accounts(tmp_path: Path, monkeypatch):
+def test_register_user_and_reject_duplicate_accounts(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.delenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", raising=False)
     engine = database.create_sqlite_engine(tmp_path / "registration.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     payload = {
@@ -64,7 +64,7 @@ def test_register_user_and_reject_duplicate_accounts(tmp_path: Path, monkeypatch
         engine.dispose()
 
 
-def test_startup_adds_unique_indexes_to_existing_users_table(tmp_path: Path, monkeypatch):
+def test_startup_rejects_unversioned_database_without_modifying_it(tmp_path: Path, monkeypatch):
     engine = database.create_sqlite_engine(tmp_path / "legacy.db")
     monkeypatch.setattr(database, "engine", engine)
     User.__table__.create(engine)
@@ -73,17 +73,10 @@ def test_startup_adds_unique_indexes_to_existing_users_table(tmp_path: Path, mon
         connection.exec_driver_sql("DROP INDEX uq_users_email")
 
     try:
-        database.init_db()
-        indexes = {index["name"] for index in inspect(engine).get_indexes("users") if index["unique"]}
-        assert {"uq_users_username", "uq_users_email"} <= indexes
-        database.init_db()
-        with Session(engine) as session:
-            session.add_all([
-                User(username="alice", email="alice@example.com", password="hash"),
-                User(username="alice", email="different@example.com", password="hash"),
-            ])
-            with pytest.raises(IntegrityError):
-                session.commit()
+        with pytest.raises(RuntimeError, match="required Alembic revision"):
+            database.verify_database_revision()
+        assert not inspect(engine).get_indexes("users")
+        assert inspect(engine).get_table_names() == ["users"]
     finally:
         engine.dispose()
 
@@ -103,8 +96,8 @@ def test_startup_rejects_legacy_duplicates_without_deleting_them(tmp_path: Path,
         session.commit()
 
     try:
-        with pytest.raises(IntegrityError):
-            database.init_db()
+        with pytest.raises(RuntimeError, match="required Alembic revision"):
+            database.verify_database_revision()
         with Session(engine) as session:
             assert len(session.scalars(select(User)).all()) == 2
         assert not inspect(engine).get_indexes("users")

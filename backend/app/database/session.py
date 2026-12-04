@@ -2,6 +2,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from sqlite3 import Connection
 
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import URL, create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -13,8 +15,6 @@ import app.models.subscription
 import app.models.user
 import app.models.watch_history
 import app.models.watchlist  # noqa: F401
-from app.database.base import Base
-from app.models.user import email_unique_index, username_unique_index
 
 
 def create_sqlite_engine(path: Path) -> Engine:
@@ -39,12 +39,19 @@ engine = create_sqlite_engine(database_path)
 SessionLocal = sessionmaker(bind=engine)
 
 
-def init_db() -> None:
-    with engine.begin() as connection:
-        connection.exec_driver_sql("BEGIN IMMEDIATE")
-        Base.metadata.create_all(bind=connection)
-        username_unique_index.create(bind=connection, checkfirst=True)
-        email_unique_index.create(bind=connection, checkfirst=True)
+def verify_database_revision() -> None:
+    database = engine.url.database
+    if database and database != ":memory:" and not Path(database).exists():
+        raise RuntimeError("Database does not exist. Run 'uv run alembic upgrade head' before starting the API.")
+    script = ScriptDirectory(str(Path(__file__).resolve().parents[2] / "alembic"))
+    expected = set(script.get_heads())
+    with engine.connect() as connection:
+        current = set(MigrationContext.configure(connection).get_current_heads())
+    if not expected or current != expected:
+        raise RuntimeError(
+            "Database is not at the required Alembic revision. Run 'uv run alembic upgrade head' "
+            "or follow the existing-database baseline instructions in backend/README.md."
+        )
 
 
 def get_session() -> Iterator[Session]:

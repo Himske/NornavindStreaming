@@ -21,9 +21,10 @@ def register(client: TestClient, username: str) -> dict:
     return response.json()
 
 
-def test_confirmation_is_disabled_by_default(tmp_path: Path, monkeypatch):
+def test_confirmation_is_disabled_by_default(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.delenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", raising=False)
     engine = database.create_sqlite_engine(tmp_path / "confirmation.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     try:
@@ -42,9 +43,10 @@ def test_confirmation_is_disabled_by_default(tmp_path: Path, monkeypatch):
         engine.dispose()
 
 
-def test_confirm_email_validates_and_consumes_token(tmp_path: Path, monkeypatch):
+def test_confirm_email_validates_and_consumes_token(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.setenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", "true")
     engine = database.create_sqlite_engine(tmp_path / "confirmation.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     try:
@@ -96,9 +98,10 @@ def test_confirm_email_validates_and_consumes_token(tmp_path: Path, monkeypatch)
         engine.dispose()
 
 
-def test_expired_and_disabled_tokens_cannot_confirm(tmp_path: Path, monkeypatch):
+def test_expired_and_disabled_tokens_cannot_confirm(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.setenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", "true")
     engine = database.create_sqlite_engine(tmp_path / "confirmation.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     try:
@@ -123,9 +126,10 @@ def test_expired_and_disabled_tokens_cannot_confirm(tmp_path: Path, monkeypatch)
         engine.dispose()
 
 
-def test_token_cannot_confirm_a_changed_email(tmp_path: Path, monkeypatch):
+def test_token_cannot_confirm_a_changed_email(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.setenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", "true")
     engine = database.create_sqlite_engine(tmp_path / "confirmation.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     try:
@@ -149,9 +153,10 @@ def test_token_cannot_confirm_a_changed_email(tmp_path: Path, monkeypatch):
         engine.dispose()
 
 
-def test_confirmation_token_can_only_be_used_once_concurrently(tmp_path: Path, monkeypatch):
+def test_confirmation_token_can_only_be_used_once_concurrently(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.setenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", "true")
     engine = database.create_sqlite_engine(tmp_path / "confirmation.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     try:

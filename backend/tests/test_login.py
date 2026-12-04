@@ -16,10 +16,11 @@ TEST_KEY = "test-key-" * 5
 
 
 @pytest.fixture
-def client(tmp_path: Path, monkeypatch):
+def client(tmp_path: Path, monkeypatch, upgrade_database):
     monkeypatch.setenv("AUTH_JWT_SECRET", TEST_KEY)
     monkeypatch.delenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", raising=False)
     engine = database.create_sqlite_engine(tmp_path / "login.db")
+    upgrade_database(engine)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
     with TestClient(app) as test_client:

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database.session import init_db
+from app.database.session import verify_database_revision
 from app.routers.auth import router as auth_router
 from app.routers.content import router as content_router
 from app.routers.movies import router as movies_router
@@ -16,7 +16,7 @@ from app.routers.user import router as user_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    init_db()
+    verify_database_revision()
     yield
 
 
