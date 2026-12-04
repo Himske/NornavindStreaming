@@ -24,6 +24,7 @@ def tmdb_transport(monkeypatch):
     [
         ("/movies/trending", "/3/trending/movie/day", True, None),
         ("/movies/popular", "/3/movie/popular", True, None),
+        ("/movies/top-rated", "/3/movie/top_rated", True, None),
         ("/movies/123", "/3/movie/123", False, None),
         ("/movies/123/cast", "/3/movie/123/credits", False, None),
         ("/tv/popular", "/3/tv/popular", True, None),
@@ -56,7 +57,7 @@ def test_routes_forward_to_tmdb(tmdb_transport, route, upstream, paginated, quer
     assert response.json() == response_data
 
 
-@pytest.mark.parametrize("route", ["/movies/trending", "/movies/popular", "/tv/popular", "/content/search?q=batman"])
+@pytest.mark.parametrize("route", ["/movies/trending", "/movies/popular", "/movies/top-rated", "/tv/popular", "/content/search?q=batman"])
 def test_list_routes_default_to_first_page(tmdb_transport, route):
     def handle(request):
         assert request.url.params["page"] == "1"
@@ -69,7 +70,7 @@ def test_list_routes_default_to_first_page(tmdb_transport, route):
 
 
 @pytest.mark.parametrize("page", ["0", "-1", "501", "1.5", "abc"])
-@pytest.mark.parametrize("route", ["/movies/trending", "/movies/popular", "/tv/popular", "/content/search?q=batman"])
+@pytest.mark.parametrize("route", ["/movies/trending", "/movies/popular", "/movies/top-rated", "/tv/popular", "/content/search?q=batman"])
 def test_invalid_pages_are_rejected(tmdb_transport, route, page):
     tmdb_transport(lambda request: pytest.fail("Invalid page must not reach TMDB"))
     separator = "&" if "?" in route else "?"

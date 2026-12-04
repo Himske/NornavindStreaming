@@ -17,6 +17,11 @@ async def popular_movies(page: Page = 1) -> dict[str, object]:
     return await tmdb_request(service.get_popular_movies(page))
 
 
+@router.get("/top-rated")
+async def top_rated_movies(page: Page = 1) -> dict[str, object]:
+    return await tmdb_request(service.get_top_rated_movies(page))
+
+
 @router.get("/{movie_id}")
 async def movie_details(movie_id: ContentId) -> dict[str, object]:
     return await tmdb_request(service.get_movie_details(movie_id), not_found=True)

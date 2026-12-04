@@ -10,17 +10,17 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
 import Login from './pages/Login'
 import Register from './pages/Register'
-import { getMovies } from './services/api'
+import { getMovies, getTvShows } from './services/api'
 import './App.css'
 
-function useMovieList(endpoint) {
+function useMovieList(endpoint, fetchList = getMovies, label = 'movies') {
   const [state, setState] = useState({ movies: [], loading: true, error: '' })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
 
-    getMovies(endpoint, controller.signal)
+    fetchList(endpoint, controller.signal)
       .then((movies) => {
         if (!controller.signal.aborted) {
           setState({ movies, loading: false, error: '' })
@@ -33,13 +33,13 @@ function useMovieList(endpoint) {
             loading: false,
             error: typeof error.response?.data?.detail === 'string'
               ? error.response.data.detail
-              : 'Unable to load movies. Please try again.',
+              : `Unable to load ${label}. Please try again.`,
           })
         }
       })
 
     return () => controller.abort()
-  }, [endpoint, attempt])
+  }, [endpoint, attempt, fetchList, label])
 
   function retry() {
     setState({ movies: [], loading: true, error: '' })
@@ -53,6 +53,8 @@ function Home() {
   const auth = useAuth()
   const trending = useMovieList('/movies/trending')
   const popular = useMovieList('/movies/popular')
+  const topRated = useMovieList('/movies/top-rated')
+  const popularTv = useMovieList('/tv/popular', getTvShows, 'TV shows')
   const featured = trending.movies.find((movie) => movie.backdrop_path) || trending.movies[0]
 
   return (
@@ -63,10 +65,12 @@ function Home() {
         <div className="collection-intro">
           <p className="eyebrow">YOUR NEXT WATCH AWAITS</p>
           <h2>Discover something great</h2>
-          <p>Explore movies making waves and audience favorites.</p>
+          <p>Explore movies and TV shows making waves and audience favorites.</p>
         </div>
         <MovieRow id="trending" title="Trending now" {...trending} />
         <MovieRow id="popular" title="Popular movies" {...popular} />
+        <MovieRow id="top-rated" title="Top rated movies" {...topRated} />
+        <MovieRow id="popular-tv" title="Popular TV shows" emptyMessage="No TV shows available right now." {...popularTv} />
       </div>
     </>
   )

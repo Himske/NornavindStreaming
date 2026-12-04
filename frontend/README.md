@@ -2,7 +2,7 @@
 
 Run `npm install` and `npm run dev` from this directory. The Vite server proxies `/api` requests to the backend at `http://localhost:8000`. Configure the backend's TMDB token to load movie lists; errors are displayed in each row.
 
-The shared Axios client and movie helpers live in `src/services/api.js`. Reusable layout and movie components are in `src/components/`. The home page loads the backend's trending and popular movie endpoints.
+The shared Axios client and title helpers live in `src/services/api.js`. Reusable layout and movie components are in `src/components/`. The home page loads trending, popular and top-rated movies, and popular TV shows. Featured movie playback and details buttons are disabled placeholders.
 
 Authentication uses `/api/auth/register`, `/api/auth/confirm-email`, `/api/auth/login` and `/api/auth/me`. For local registration, set `ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION=true` and a sufficiently long `AUTH_JWT_SECRET` in the backend environment before starting it. Registration returns a one-time development token, held only on the registration page, for the simulated confirmation button. If confirmation is disabled, an account can be created but cannot be confirmed using this frontend; there is no real email delivery or resend flow yet. Do not enable this simulation in production.
 

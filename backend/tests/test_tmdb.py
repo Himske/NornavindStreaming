@@ -11,6 +11,7 @@ from app.services.tmdb import TMDBService
     [
         ("get_trending_movies", (), "/3/trending/movie/day", None),
         ("get_popular_movies", (), "/3/movie/popular", None),
+        ("get_top_rated_movies", (), "/3/movie/top_rated", None),
         ("get_popular_tv", (), "/3/tv/popular", None),
         ("get_movie_details", (123,), "/3/movie/123", None),
         ("get_movie_cast", (123,), "/3/movie/123/credits", None),

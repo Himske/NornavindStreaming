@@ -48,6 +48,17 @@ describe('movie components', () => {
     expect(card).toContain('Poster unavailable')
     expect(hero).toContain('https://image.tmdb.org/t/p/original/backdrop.jpg')
     expect(hero).toContain('A movie description.')
+    expect(hero).toContain('disabled="">Play</button>')
+    expect(hero).toContain('disabled="">More info</button>')
+    expect(hero).toContain('Playback and details coming soon.')
     expect(fallback).toContain('Stories worth staying in for.')
+    expect(fallback).not.toContain('>Play</button>')
+  })
+
+  it('uses the supplied empty message for TV shows', () => {
+    const html = renderToStaticMarkup(
+      <MovieRow id="tv" title="Popular TV shows" movies={[]} loading={false} error="" emptyMessage="No TV shows available." />,
+    )
+    expect(html).toContain('No TV shows available.')
   })
 })

@@ -46,6 +46,9 @@ class TMDBService:
     async def get_popular_movies(self, page: int = 1) -> dict[str, object]:
         return await self._get("movie/popular", params=_page_params(page))
 
+    async def get_top_rated_movies(self, page: int = 1) -> dict[str, object]:
+        return await self._get("movie/top_rated", params=_page_params(page))
+
     async def get_popular_tv(self, page: int = 1) -> dict[str, object]:
         return await self._get("tv/popular", params=_page_params(page))
 

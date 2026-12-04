@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, getMovies, imageUrl } from './api'
+import { api, getMovies, getTvShows, imageUrl } from './api'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -28,5 +28,24 @@ describe('movie API', () => {
 
   it('returns no image URL when an image is unavailable', () => {
     expect(imageUrl(null, 'w342')).toBeNull()
+  })
+
+  it('adapts TV show names and first air dates for movie cards', async () => {
+    const show = { id: 2, name: 'A Show', first_air_date: '2024-01-02', poster_path: '/show.jpg' }
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { results: [show] } })
+
+    await expect(getTvShows('/tv/popular')).resolves.toEqual([
+      { ...show, title: 'A Show', release_date: '2024-01-02' },
+    ])
+  })
+
+  it('rejects malformed TV results', async () => {
+    const get = vi.spyOn(api, 'get')
+      .mockResolvedValueOnce({ data: { results: [{ id: 2, name: 'A Show', first_air_date: 42 }] } })
+      .mockResolvedValueOnce({ data: { results: [{ id: 2, title: 'Not a show' }] } })
+
+    await expect(getTvShows('/tv/popular')).rejects.toThrow('Invalid TV show list response')
+    await expect(getTvShows('/tv/popular')).rejects.toThrow('Invalid TV show list response')
+    expect(get).toHaveBeenCalledTimes(2)
   })
 })

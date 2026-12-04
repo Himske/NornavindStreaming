@@ -15,6 +15,15 @@ export default function HeroBanner({ movie }) {
         <p className="hero-description">
           {movie?.overview || 'Discover your next favorite movie, from the latest trending titles to timeless favorites.'}
         </p>
+        {movie && (
+          <>
+            <div className="hero-actions">
+              <button className="hero-action hero-action-play" type="button" disabled>Play</button>
+              <button className="hero-action hero-action-info" type="button" disabled>More info</button>
+            </div>
+            <p className="hero-action-note">Playback and details coming soon.</p>
+          </>
+        )}
         <a className="primary-action" href="#browse">Explore movies <span aria-hidden="true">&nbsp;&rarr;</span></a>
       </div>
     </section>

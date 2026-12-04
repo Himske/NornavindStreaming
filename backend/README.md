@@ -162,6 +162,7 @@ These endpoints are public and return TMDB's JSON object unchanged:
 | --- | --- |
 | `GET /api/movies/trending` | Daily trending movies. |
 | `GET /api/movies/popular` | Popular movies. |
+| `GET /api/movies/top-rated` | Top-rated movies. |
 | `GET /api/movies/{id}` | Movie details. |
 | `GET /api/movies/{id}/cast` | Movie credits, including cast and crew. |
 | `GET /api/tv/popular` | Popular TV shows. |

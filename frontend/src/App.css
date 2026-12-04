@@ -203,6 +203,37 @@
   overflow: hidden;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.hero-action {
+  border: 0;
+  border-radius: 4px;
+  padding: .8rem 1.2rem;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+
+.hero-action-play {
+  background: #e50914;
+  color: #fff;
+}
+
+.hero-action-info {
+  background: #555;
+  color: #fff;
+}
+
+.hero-action-note {
+  margin-top: .5rem;
+  color: #ddd;
+  font-size: .8rem;
+}
+
 .primary-action, .retry-button {
   display: inline-flex;
   align-items: center;
