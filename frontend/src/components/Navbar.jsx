@@ -1,11 +1,27 @@
+import { Link } from 'react-router'
+import { useAuth } from '../auth/authContext'
+
 export default function Navbar() {
+  const { status, logout } = useAuth()
+
   return (
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
-        <a className="brand" href="#top">NORNAVIND</a>
+        <Link className="brand" to="/">NORNAVIND</Link>
         <div className="nav-links">
-          <a href="#top">Home</a>
-          <a href="#browse">Browse</a>
+          <Link to="/">Home</Link>
+          <a href="/#browse">Browse</a>
+          {status === 'authenticated' ? (
+            <>
+              <Link to="/account">Account</Link>
+              <button type="button" onClick={logout}>Sign out</button>
+            </>
+          ) : status === 'anonymous' ? (
+            <>
+              <Link to="/login">Sign in</Link>
+              <Link to="/register">Register</Link>
+            </>
+          ) : null}
         </div>
       </nav>
     </header>

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import development_email_confirmation_enabled, jwt_signing_key
 from app.core.security import ACCESS_TOKEN_SECONDS, create_access_token
 from app.database.session import get_session
+from app.routers.auth import router as auth_router
 from app.schemas.user import (
     DevelopmentRegistrationResponse,
     EmailConfirmationRequest,
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.post("/login", response_model=LoginResponse)
+@auth_router.post("/login", response_model=LoginResponse)
 def login(request: UserLogin, response: Response, session: Annotated[Session, Depends(get_session)]) -> LoginResponse:
     key = jwt_signing_key()
     try:
@@ -36,6 +38,7 @@ def login(request: UserLogin, response: Response, session: Annotated[Session, De
 
 
 @router.post("/register", response_model=UserResponse | DevelopmentRegistrationResponse, status_code=status.HTTP_201_CREATED)
+@auth_router.post("/register", response_model=UserResponse | DevelopmentRegistrationResponse, status_code=status.HTTP_201_CREATED)
 def register_user(
     request: UserCreate, response: Response, session: Annotated[Session, Depends(get_session)]
 ) -> UserResponse | DevelopmentRegistrationResponse:
@@ -53,6 +56,7 @@ def register_user(
 
 
 @router.post("/confirm-email", status_code=status.HTTP_204_NO_CONTENT)
+@auth_router.post("/confirm-email", status_code=status.HTTP_204_NO_CONTENT)
 def confirm_user_email(request: EmailConfirmationRequest, session: Annotated[Session, Depends(get_session)]) -> Response:
     if not development_email_confirmation_enabled():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")

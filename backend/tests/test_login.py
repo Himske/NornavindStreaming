@@ -205,6 +205,28 @@ def test_registration_confirmation_and_login(client, monkeypatch):
     assert test_client.post("/users/login", json=credentials).status_code == 200
 
 
+@pytest.mark.parametrize("prefix", ["/auth", "/api/auth"])
+def test_auth_routes_registration_confirmation_and_login(client, monkeypatch, prefix):
+    test_client, _ = client
+    monkeypatch.setenv("ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION", "true")
+    response = test_client.post(
+        f"{prefix}/register", json={"username": "alice", "email": "alice@example.com", "password": "example-password"}
+    )
+    assert response.status_code == 201
+    data = response.json()
+    credentials = {"username": "alice", "password": "example-password"}
+    assert test_client.post(f"{prefix}/login", json=credentials).status_code == 401
+    assert test_client.post(
+        f"{prefix}/confirm-email", json={"user_id": data["user"]["id"], "token": data["confirmation_token"]}
+    ).status_code == 204
+    login = test_client.post(f"{prefix}/login", json=credentials)
+    assert login.status_code == 200
+    assert test_client.get("/api/auth/me").status_code == 401
+    assert test_client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {login.json()['access_token']}"}
+    ).json()["username"] == "alice"
+
+
 def test_concurrent_failed_attempts_are_not_lost(client):
     test_client, engine = client
     user_id = add_user(engine, lockout_enabled=True)

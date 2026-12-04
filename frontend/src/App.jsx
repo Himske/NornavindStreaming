@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router'
+import { useAuth } from './auth/authContext'
+import ErrorMessage from './components/ErrorMessage'
 import Footer from './components/Footer'
 import HeroBanner from './components/HeroBanner'
 import MovieRow from './components/MovieRow'
 import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
+import Account from './pages/Account'
+import Login from './pages/Login'
+import Register from './pages/Register'
 import { getMovies } from './services/api'
 import './App.css'
 
@@ -42,26 +49,44 @@ function useMovieList(endpoint) {
   return { ...state, retry }
 }
 
-export default function App() {
+function Home() {
+  const auth = useAuth()
   const trending = useMovieList('/movies/trending')
   const popular = useMovieList('/movies/popular')
   const featured = trending.movies.find((movie) => movie.backdrop_path) || trending.movies[0]
 
   return (
+    <>
+      <HeroBanner movie={featured} />
+      <div className="movie-collection" id="browse">
+        {auth.status === 'error' && <ErrorMessage message={auth.error} onRetry={auth.retry} />}
+        <div className="collection-intro">
+          <p className="eyebrow">YOUR NEXT WATCH AWAITS</p>
+          <h2>Discover something great</h2>
+          <p>Explore movies making waves and audience favorites.</p>
+        </div>
+        <MovieRow id="trending" title="Trending now" {...trending} />
+        <MovieRow id="popular" title="Popular movies" {...popular} />
+      </div>
+    </>
+  )
+}
+
+export default function App() {
+  return (
     <div className="app-shell" id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
       <main id="main-content">
-        <HeroBanner movie={featured} />
-        <div className="movie-collection" id="browse">
-          <div className="collection-intro">
-            <p className="eyebrow">YOUR NEXT WATCH AWAITS</p>
-            <h2>Discover something great</h2>
-            <p>Explore movies making waves and audience favorites.</p>
-          </div>
-          <MovieRow id="trending" title="Trending now" {...trending} />
-          <MovieRow id="popular" title="Popular movies" {...popular} />
-        </div>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/account" element={<Account />} />
+          </Route>
+          <Route path="*" element={<section className="auth-page"><h1>Page not found</h1></section>} />
+        </Routes>
       </main>
       <Footer />
     </div>

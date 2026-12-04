@@ -72,6 +72,9 @@ proxy. The latter is not a direct backend route.
 | `POST /users/register` | Register a user; returns 201. |
 | `POST /users/confirm-email` | Confirm a newly registered user using the development simulation. |
 | `POST /users/login` | Exchange a username and password for a bearer token. |
+| `POST /api/auth/register` | Register a user (same behavior as `/users/register`). |
+| `POST /api/auth/confirm-email` | Confirm a user with the development simulation. |
+| `POST /api/auth/login` | Exchange credentials for a bearer token. |
 | `GET /api/auth/me` | Return the authenticated user's profile. |
 | `GET /api/auth/test` | Test a protected endpoint. |
 

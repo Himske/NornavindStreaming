@@ -56,7 +56,7 @@
   gap: 1.5rem;
 }
 
-.nav-links a {
+.nav-links a, .nav-links button {
   color: #ddd;
   font-size: .9rem;
   font-weight: 600;
@@ -64,8 +64,92 @@
   transition: color .2s ease;
 }
 
-.nav-links a:hover {
+.nav-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.nav-links a:hover, .nav-links button:hover {
   color: #fff;
+}
+
+.auth-page {
+  max-width: 700px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 150px 5% 5rem;
+}
+
+.auth-panel {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #1d1d1d;
+}
+
+.auth-panel h1 {
+  margin: .5rem 0 1.5rem;
+  font-size: 2rem;
+  font-weight: 750;
+}
+
+.auth-panel > p:not(.eyebrow) {
+  line-height: 1.6;
+}
+
+.auth-form {
+  display: grid;
+  gap: .5rem;
+  margin-top: 1.5rem;
+}
+
+.auth-form label {
+  margin-top: .5rem;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #292929;
+  color: #fff;
+}
+
+.auth-form .primary-action {
+  width: 100%;
+}
+
+.primary-action:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.auth-switch, .auth-note {
+  margin-top: 1.5rem;
+  color: #aaa;
+}
+
+.auth-switch a {
+  color: #fff;
+}
+
+.auth-success {
+  color: #b7e7bd;
+}
+
+.account-details dt {
+  margin-top: 1rem;
+  color: #aaa;
+}
+
+.account-details dd {
+  margin: .25rem 0 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-banner {

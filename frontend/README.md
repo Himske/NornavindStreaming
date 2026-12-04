@@ -2,6 +2,10 @@
 
 Run `npm install` and `npm run dev` from this directory. The Vite server proxies `/api` requests to the backend at `http://localhost:8000`. Configure the backend's TMDB token to load movie lists; errors are displayed in each row.
 
-The shared Axios client and movie helpers live in `src/services/api.js`. Reusable layout and movie components are in `src/components/`. The home page loads the backend's trending and popular movie endpoints; movie details, search, and authentication routes are not implemented in the frontend yet.
+The shared Axios client and movie helpers live in `src/services/api.js`. Reusable layout and movie components are in `src/components/`. The home page loads the backend's trending and popular movie endpoints.
+
+Authentication uses `/api/auth/register`, `/api/auth/confirm-email`, `/api/auth/login` and `/api/auth/me`. For local registration, set `ENABLE_DEVELOPMENT_EMAIL_CONFIRMATION=true` and a sufficiently long `AUTH_JWT_SECRET` in the backend environment before starting it. Registration returns a one-time development token, held only on the registration page, for the simulated confirmation button. If confirmation is disabled, an account can be created but cannot be confirmed using this frontend; there is no real email delivery or resend flow yet. Do not enable this simulation in production.
+
+The access token is kept in `sessionStorage` to survive refresh in the same tab, and the current user is revalidated by FastAPI on reload. It is accessible to JavaScript and therefore vulnerable to XSS; use a secure HttpOnly cookie-based session for production. Sign-out clears the local session but does not revoke the JWT server-side; it remains valid until expiry. Protected frontend routes are for navigation only: backend resources must independently enforce authentication and authorization.
 
 Run `npm run lint`, `npm run build`, and `npx vitest run` to validate changes.
