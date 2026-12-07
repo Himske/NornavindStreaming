@@ -87,6 +87,28 @@ export async function getPersonCredits(id, signal) {
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 }
 
+export async function searchContent(query, page, signal) {
+  const { data } = await api.get('/content/search', { params: { q: query, page }, signal })
+  if (!Array.isArray(data?.results)) {
+    throw new Error('Invalid search response')
+  }
+  const results = data.results
+    .filter((item) => item && typeof item.id === 'number' && ['movie', 'tv', 'person'].includes(item.media_type))
+    .map((item) => ({
+      id: item.id,
+      mediaType: item.media_type,
+      title: item.title || item.name || 'Untitled',
+      date: item.release_date || item.first_air_date || '',
+      image: item.media_type === 'person' ? item.profile_path : item.poster_path,
+      subtitle: item.media_type === 'person' ? item.known_for_department || '' : '',
+    }))
+  return {
+    results,
+    page: typeof data.page === 'number' ? data.page : page,
+    totalPages: typeof data.total_pages === 'number' ? Math.min(data.total_pages, 500) : 1,
+  }
+}
+
 export function imageUrl(path, size) {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }

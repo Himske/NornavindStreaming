@@ -409,7 +409,13 @@
 @media (max-width: 600px) {
   .navbar {
     min-height: 70px;
-    gap: 1.5rem;
+    gap: 1rem;
+  }
+
+  .search-bar {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
   }
 
   .nav-links {
@@ -632,4 +638,78 @@
   display: flex;
   flex-direction: column;
   gap: .2rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-bar {
+  display: flex;
+  gap: .4rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.search-bar input {
+  min-width: 0;
+  width: min(260px, 100%);
+  flex: 1;
+  padding: .5rem .8rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+}
+
+.search-bar input:focus-visible, .search-pagination button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.search-bar button, .search-pagination button {
+  padding: .5rem .9rem;
+  border: 0;
+  border-radius: 4px;
+  background: #e50914;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-bar button:disabled, .search-pagination button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.search-page {
+  padding: 8rem clamp(1rem, 5vw, 4rem) 3rem;
+}
+
+.search-page h1 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  color: #bbb;
 }

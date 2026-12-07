@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import SearchBar from './SearchBar'
 
 export default function Navbar() {
   const { status, logout } = useAuth()
@@ -8,6 +9,7 @@ export default function Navbar() {
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
         <Link className="brand" to="/">NORNAVIND</Link>
+        <SearchBar />
         <div className="nav-links">
           <Link to="/">Home</Link>
           <a href="/#browse">Browse</a>
