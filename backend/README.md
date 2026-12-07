@@ -168,6 +168,7 @@ These endpoints are public and return TMDB's JSON object unchanged:
 | `GET /api/tv/popular` | Popular TV shows. |
 | `GET /api/tv/{id}` | TV show details. |
 | `GET /api/tv/{id}/cast` | TV show credits, including cast and crew. |
+| `GET /api/tv/{id}/seasons/{season_number}` | Season details with its episodes (season 0 is specials). |
 | `GET /api/content/search?q=batman` | Search movies, TV shows, and people. |
 | `GET /api/people/{id}` | Person details. |
 | `GET /api/people/{id}/credits` | Combined movie and TV credits. |

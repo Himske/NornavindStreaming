@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import SeasonsSection from '../components/SeasonsSection'
 import { getTitleCast, getTitleDetails, imageUrl } from '../services/api'
 
 function errorMessage(error, label) {
@@ -114,6 +115,9 @@ export default function TitleDetails({ kind = 'movie' }) {
           <p className="details-overview">{movie.overview || 'No overview available.'}</p>
         </div>
       </div>
+      {kind === 'tv' && Array.isArray(movie.seasons) && (
+        <SeasonsSection key={movie.id} tvId={movie.id} seasons={movie.seasons} />
+      )}
       <section className="details-cast" aria-labelledby="cast-heading">
         <h2 id="cast-heading">Cast</h2>
         {castError ? (

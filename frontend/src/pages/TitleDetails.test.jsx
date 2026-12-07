@@ -101,6 +101,57 @@ it('shows TV show details with seasons and cast from the tv endpoints', async ()
   expect(text).toContain('Bo Star')
 })
 
+it('lists seasons and episodes and loads another season on selection', async () => {
+  const get = vi.spyOn(api, 'get').mockImplementation(async (endpoint) => {
+    if (endpoint === '/tv/5/cast') return { data: { cast: [] } }
+    if (endpoint === '/tv/5/seasons/1') {
+      return { data: { episodes: [{ id: 11, episode_number: 1, name: 'Pilot', air_date: '2019-02-03', runtime: 44, overview: 'It begins.' }] } }
+    }
+    if (endpoint === '/tv/5/seasons/2') return { data: { episodes: [{ id: 21, episode_number: 1, name: 'Return' }] } }
+    return {
+      data: {
+        id: 5,
+        name: 'Show Five',
+        seasons: [
+          { season_number: 0, name: 'Specials', episode_count: 1 },
+          { season_number: 1, name: 'Season 1', episode_count: 1 },
+          { season_number: 2, name: 'Season 2', episode_count: 1 },
+        ],
+      },
+    }
+  })
+
+  await renderAt('/tv/5')
+
+  const select = container.querySelector('#season-select')
+  expect(select.value).toBe('1')
+  expect(container.textContent).toContain('Pilot')
+  expect(container.textContent).toContain('It begins.')
+  expect(container.textContent).toContain('44m')
+
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, '2')
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+
+  expect(get).toHaveBeenCalledWith('/tv/5/seasons/2', expect.anything())
+  expect(container.textContent).toContain('Return')
+  expect(container.textContent).not.toContain('Pilot')
+})
+
+it('shows an episode error without hiding the show', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (endpoint) => {
+    if (endpoint.includes('/seasons/')) throw new Error('Network error')
+    if (endpoint.endsWith('/cast')) return { data: { cast: [] } }
+    return { data: { id: 5, name: 'Show Five', seasons: [{ season_number: 1, name: 'Season 1' }] } }
+  })
+
+  await renderAt('/tv/5')
+
+  expect(container.textContent).toContain('Show Five')
+  expect(container.textContent).toContain('Unable to load the episodes.')
+})
+
 it('shows a TV specific not found message', async () => {
   vi.spyOn(api, 'get').mockRejectedValue({ response: { status: 404 } })
 

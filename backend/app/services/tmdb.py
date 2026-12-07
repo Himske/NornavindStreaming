@@ -68,6 +68,12 @@ class TMDBService:
         _validate_id(tv_id, "tv_id")
         return await self._get(f"tv/{tv_id}/credits")
 
+    async def get_tv_season(self, tv_id: int, season_number: int) -> dict[str, object]:
+        _validate_id(tv_id, "tv_id")
+        if isinstance(season_number, bool) or not isinstance(season_number, int) or season_number < 0:
+            raise ValueError("season_number must be a non-negative integer")
+        return await self._get(f"tv/{tv_id}/season/{season_number}")
+
     async def get_person_details(self, person_id: int) -> dict[str, object]:
         _validate_id(person_id, "person_id")
         return await self._get(f"person/{person_id}")

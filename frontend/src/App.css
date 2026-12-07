@@ -713,3 +713,89 @@
   margin-top: 2rem;
   color: #bbb;
 }
+
+.details-seasons {
+  position: relative;
+  z-index: 1;
+  margin-top: 2rem;
+}
+
+.seasons-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.seasons-heading h2 {
+  margin: 1.5rem 0 .5rem;
+  font-size: 1.2rem;
+}
+
+.seasons-heading select {
+  max-width: 100%;
+  padding: .5rem .8rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+}
+
+.episode-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.episode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #333;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .03);
+}
+
+.episode-still {
+  display: grid;
+  place-items: center;
+  flex: 0 0 200px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #292929;
+  color: #777;
+  font-size: 1.5rem;
+}
+
+.episode-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.episode-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.episode-info h3 {
+  margin: 0 0 .25rem;
+  font-size: 1rem;
+}
+
+.episode-info p {
+  color: #bbb;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.episode-meta {
+  margin-bottom: .4rem;
+  color: #888 !important;
+}

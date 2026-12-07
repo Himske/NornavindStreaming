@@ -109,6 +109,14 @@ export async function searchContent(query, page, signal) {
   }
 }
 
+export async function getTvSeason(id, seasonNumber, signal) {
+  const { data } = await api.get(`/tv/${id}/seasons/${seasonNumber}`, { signal })
+  if (!Array.isArray(data?.episodes)) {
+    throw new Error('Invalid season response')
+  }
+  return data.episodes.filter((episode) => episode && typeof episode.id === 'number')
+}
+
 export function imageUrl(path, size) {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }

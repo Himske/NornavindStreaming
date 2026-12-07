@@ -30,6 +30,7 @@ def tmdb_transport(monkeypatch):
         ("/tv/popular", "/3/tv/popular", True, None),
         ("/tv/123", "/3/tv/123", False, None),
         ("/tv/123/cast", "/3/tv/123/credits", False, None),
+        ("/tv/123/seasons/0", "/3/tv/123/season/0", False, None),
         ("/content/search", "/3/search/multi", True, "space & stars"),
         ("/people/123", "/3/person/123", False, None),
         ("/people/123/credits", "/3/person/123/combined_credits", False, None),
@@ -85,13 +86,13 @@ def test_invalid_search_is_rejected(tmdb_transport, params):
     assert TestClient(app).get("/api/content/search", params=params).status_code == 422
 
 
-@pytest.mark.parametrize("route", ["/movies/0", "/movies/-1/cast", "/tv/0", "/tv/-1/cast", "/people/0", "/people/0/credits"])
+@pytest.mark.parametrize("route", ["/movies/0", "/movies/-1/cast", "/tv/0", "/tv/-1/cast", "/tv/1/seasons/-1", "/tv/0/seasons/1", "/people/0", "/people/0/credits"])
 def test_invalid_ids_are_rejected(tmdb_transport, route):
     tmdb_transport(lambda request: pytest.fail("Invalid ID must not reach TMDB"))
     assert TestClient(app).get("/api" + route).status_code == 422
 
 
-@pytest.mark.parametrize("route", ["/movies/123", "/movies/123/cast", "/tv/123", "/tv/123/cast", "/people/123", "/people/123/credits"])
+@pytest.mark.parametrize("route", ["/movies/123", "/movies/123/cast", "/tv/123", "/tv/123/cast", "/tv/123/seasons/1", "/people/123", "/people/123/credits"])
 def test_missing_content_returns_404(tmdb_transport, route):
     tmdb_transport(lambda request: httpx.Response(404, json={"status_message": "not found"}))
     response = TestClient(app).get("/api" + route)
