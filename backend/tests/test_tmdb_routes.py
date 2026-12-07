@@ -45,6 +45,7 @@ def test_routes_forward_to_tmdb(tmdb_transport, route, upstream, paginated, quer
         assert request.url.path == upstream
         assert request.url.params.get("page") == ("2" if paginated else None)
         assert request.url.params.get("query") == query
+        assert request.url.params["language"] == "en-US"
         assert request.headers["authorization"] == "Bearer test-token"
         return httpx.Response(200, json=response_data)
 

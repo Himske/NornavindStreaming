@@ -156,7 +156,9 @@ verification returns false for a wrong password and raises for an invalid hash.
 
 ## TMDB content API
 
-These endpoints are public and return TMDB's JSON object unchanged:
+These endpoints are public and return TMDB's JSON object unchanged. Every TMDB
+request sends `language=en-US`, so titles, overviews, and biographies are in
+English where TMDB has a translation:
 
 | Method and path | Description |
 | --- | --- |

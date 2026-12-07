@@ -22,6 +22,9 @@ def _page_params(page: int) -> dict[str, str]:
     return {"page": str(page)}
 
 
+DEFAULT_LANGUAGE = "en-US"
+
+
 class TMDBService:
     async def _get(self, path: str, *, params: dict[str, str] | None = None) -> dict[str, object]:
         token = os.getenv("TMDB_READ_ACCESS_TOKEN")
@@ -33,7 +36,7 @@ class TMDBService:
             headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
             timeout=10.0,
         ) as client:
-            response = await client.get(path, params=params)
+            response = await client.get(path, params={"language": DEFAULT_LANGUAGE, **(params or {})})
             response.raise_for_status()
             data = response.json()
             if not isinstance(data, dict):

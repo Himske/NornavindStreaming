@@ -33,6 +33,7 @@ def test_tmdb_service_requests(monkeypatch, method, args, path, query):
         assert request.url.host == "api.themoviedb.org"
         assert request.url.path == path
         assert request.url.params.get("query") == query
+        assert request.url.params["language"] == "en-US"
         assert "api_key" not in request.url.params
         assert request.headers["authorization"] == "Bearer test-token"
         assert request.headers["accept"] == "application/json"
