@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
-import { getMovieCast, getMovieDetails, imageUrl } from '../services/api'
+import { getTitleCast, getTitleDetails, imageUrl } from '../services/api'
 
-function errorMessage(error) {
-  if (error.response?.status === 404) return 'Movie not found.'
+function errorMessage(error, label) {
+  if (error.response?.status === 404) return `${label} not found.`
   return typeof error.response?.data?.detail === 'string'
     ? error.response.data.detail
-    : 'Unable to load this movie. Please try again.'
+    : `Unable to load this ${label.toLowerCase()}. Please try again.`
 }
 
 function formatRuntime(minutes) {
@@ -18,9 +18,15 @@ function formatRuntime(minutes) {
   return hours ? `${hours}h ${rest}m` : `${rest}m`
 }
 
-export default function MovieDetails() {
-  const { movieId } = useParams()
-  const id = /^\d+$/.test(movieId) ? Number(movieId) : null
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+export default function TitleDetails({ kind = 'movie' }) {
+  const label = kind === 'tv' ? 'TV show' : 'Movie'
+  const params = useParams()
+  const rawId = params.movieId ?? params.tvId
+  const id = /^\d+$/.test(rawId) ? Number(rawId) : null
   const [state, setState] = useState({ movie: null, cast: [], castError: false, loading: true, error: '' })
   const [attempt, setAttempt] = useState(0)
 
@@ -28,11 +34,11 @@ export default function MovieDetails() {
     if (id === null) return undefined
     const controller = new AbortController()
 
-    Promise.allSettled([getMovieDetails(id, controller.signal), getMovieCast(id, controller.signal)])
+    Promise.allSettled([getTitleDetails(kind, id, controller.signal), getTitleCast(kind, id, controller.signal)])
       .then(([details, cast]) => {
         if (controller.signal.aborted) return
         if (details.status === 'rejected') {
-          setState({ movie: null, cast: [], castError: false, loading: false, error: errorMessage(details.reason) })
+          setState({ movie: null, cast: [], castError: false, loading: false, error: errorMessage(details.reason, label) })
           return
         }
         setState({
@@ -45,7 +51,7 @@ export default function MovieDetails() {
       })
 
     return () => controller.abort()
-  }, [id, attempt])
+  }, [id, kind, label, attempt])
 
   function retry() {
     setState({ movie: null, cast: [], castError: false, loading: true, error: '' })
@@ -53,16 +59,16 @@ export default function MovieDetails() {
   }
 
   if (id === null) {
-    return <section className="auth-page"><h1>Movie not found</h1><Link to="/">Back to home</Link></section>
+    return <section className="auth-page"><h1>{label} not found</h1><Link to="/">Back to home</Link></section>
   }
 
   const { movie, cast, castError, loading, error } = state
 
-  if (loading) return <section className="details-page"><LoadingSpinner label="Loading movie..." /></section>
+  if (loading) return <section className="details-page"><LoadingSpinner label={`Loading ${label.toLowerCase()}...`} /></section>
   if (error) {
     return (
       <section className="details-page">
-        <ErrorMessage message={error} onRetry={error === 'Movie not found.' ? undefined : retry} />
+        <ErrorMessage message={error} onRetry={error === `${label} not found.` ? undefined : retry} />
         <Link className="details-back" to="/">Back to home</Link>
       </section>
     )
@@ -72,6 +78,8 @@ export default function MovieDetails() {
   const poster = imageUrl(movie.poster_path, 'w500')
   const year = movie.release_date?.slice(0, 4)
   const runtime = formatRuntime(movie.runtime)
+  const seasons = kind === 'tv' && movie.number_of_seasons ? plural(movie.number_of_seasons, 'season') : null
+  const episodes = kind === 'tv' && movie.number_of_episodes ? plural(movie.number_of_episodes, 'episode') : null
   const rating = typeof movie.vote_average === 'number' && movie.vote_count > 0 ? movie.vote_average.toFixed(1) : null
 
   return (
@@ -94,6 +102,8 @@ export default function MovieDetails() {
             {rating && <span className="details-rating" aria-label={`Rating ${rating} out of 10 from ${movie.vote_count} votes`}>&#9733; {rating}</span>}
             {year && <span>{year}</span>}
             {runtime && <span>{runtime}</span>}
+            {seasons && <span>{seasons}</span>}
+            {episodes && <span>{episodes}</span>}
           </p>
           {movie.genres.length > 0 && (
             <ul className="details-genres" aria-label="Genres">

@@ -9,7 +9,7 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
 import Login from './pages/Login'
-import MovieDetails from './pages/MovieDetails'
+import TitleDetails from './pages/TitleDetails'
 import Register from './pages/Register'
 import { getMovies, getTvShows } from './services/api'
 import './App.css'
@@ -68,10 +68,10 @@ function Home() {
           <h2>Discover something great</h2>
           <p>Explore movies and TV shows making waves and audience favorites.</p>
         </div>
-        <MovieRow id="trending"         title="Trending now" linkToDetails {...trending} />
-                <MovieRow id="popular" title="Popular movies" linkToDetails {...popular} />
-        <MovieRow id="popular-tv" title="Popular TV shows" emptyMessage="No TV shows available right now." {...popularTv} />
-        <MovieRow id="top-rated" title="Top rated movies" linkToDetails {...topRated} />
+        <MovieRow id="trending" title="Trending now" detailsPath="/movie" {...trending} />
+        <MovieRow id="popular" title="Popular movies" detailsPath="/movie" {...popular} />
+        <MovieRow id="popular-tv" title="Popular TV shows" detailsPath="/tv" emptyMessage="No TV shows available right now." {...popularTv} />
+        <MovieRow id="top-rated" title="Top rated movies" detailsPath="/movie" {...topRated} />
       </div>
     </>
   )
@@ -85,7 +85,8 @@ export default function App() {
       <main id="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/movie/:movieId" element={<MovieDetails />} />
+          <Route path="/movie/:movieId" element={<TitleDetails />} />
+          <Route path="/tv/:tvId" element={<TitleDetails kind="tv" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>

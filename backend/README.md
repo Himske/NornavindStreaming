@@ -167,6 +167,7 @@ These endpoints are public and return TMDB's JSON object unchanged:
 | `GET /api/movies/{id}/cast` | Movie credits, including cast and crew. |
 | `GET /api/tv/popular` | Popular TV shows. |
 | `GET /api/tv/{id}` | TV show details. |
+| `GET /api/tv/{id}/cast` | TV show credits, including cast and crew. |
 | `GET /api/content/search?q=batman` | Search movies, TV shows, and people. |
 | `GET /api/people/{id}` | Person details. |
 | `GET /api/people/{id}/credits` | Combined movie and TV credits. |

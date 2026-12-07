@@ -16,6 +16,7 @@ from app.services.tmdb import TMDBService
         ("get_movie_details", (123,), "/3/movie/123", None),
         ("get_movie_cast", (123,), "/3/movie/123/credits", None),
         ("get_tv_details", (123,), "/3/tv/123", None),
+        ("get_tv_cast", (123,), "/3/tv/123/credits", None),
         ("get_person_details", (123,), "/3/person/123", None),
         ("get_person_credits", (123,), "/3/person/123/combined_credits", None),
         ("search_content", ("space & stars",), "/3/search/multi", "space & stars"),

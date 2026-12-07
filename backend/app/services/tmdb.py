@@ -64,6 +64,10 @@ class TMDBService:
         _validate_id(tv_id, "tv_id")
         return await self._get(f"tv/{tv_id}")
 
+    async def get_tv_cast(self, tv_id: int) -> dict[str, object]:
+        _validate_id(tv_id, "tv_id")
+        return await self._get(f"tv/{tv_id}/credits")
+
     async def get_person_details(self, person_id: int) -> dict[str, object]:
         _validate_id(person_id, "person_id")
         return await self._get(f"person/{person_id}")

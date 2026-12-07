@@ -32,21 +32,29 @@ export function getTvShows(endpoint, signal) {
   return getTitles(endpoint, signal, 'TV show')
 }
 
-export async function getMovieDetails(id, signal) {
-  const { data } = await api.get(`/movies/${id}`, { signal })
-  if (!data || typeof data.id !== 'number' || typeof data.title !== 'string') {
-    throw new Error('Invalid movie details response')
+export async function getTitleDetails(kind, id, signal) {
+  const { data } = await api.get(`${kind === 'tv' ? '/tv' : '/movies'}/${id}`, { signal })
+  const raw = kind === 'tv' && data
+    ? {
+      ...data,
+      title: data.name,
+      release_date: data.first_air_date,
+      runtime: Array.isArray(data.episode_run_time) ? data.episode_run_time[0] : undefined,
+    }
+    : data
+  if (!raw || typeof raw.id !== 'number' || typeof raw.title !== 'string') {
+    throw new Error('Invalid details response')
   }
   return {
-    ...data,
-    genres: Array.isArray(data.genres) ? data.genres : [],
+    ...raw,
+    genres: Array.isArray(raw.genres) ? raw.genres : [],
   }
 }
 
-export async function getMovieCast(id, signal) {
-  const { data } = await api.get(`/movies/${id}/cast`, { signal })
+export async function getTitleCast(kind, id, signal) {
+  const { data } = await api.get(`${kind === 'tv' ? '/tv' : '/movies'}/${id}/cast`, { signal })
   if (!Array.isArray(data?.cast)) {
-    throw new Error('Invalid movie cast response')
+    throw new Error('Invalid cast response')
   }
   return data.cast
 }
