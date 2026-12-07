@@ -2,7 +2,7 @@ import ErrorMessage from './ErrorMessage'
 import LoadingSpinner from './LoadingSpinner'
 import MovieCard from './MovieCard'
 
-export default function MovieRow({ id, title, movies, loading, error, retry, emptyMessage = 'No movies available right now.' }) {
+export default function MovieRow({ id, title, movies, loading, error, retry, emptyMessage = 'No movies available right now.', linkToDetails = false }) {
   return (
     <section className="movie-row" id={id} aria-labelledby={`${id}-heading`}>
       <div className="row-heading">
@@ -17,7 +17,7 @@ export default function MovieRow({ id, title, movies, loading, error, retry, emp
         <p className="row-state">{emptyMessage}</p>
       ) : (
         <div className="movie-carousel" tabIndex={0} role="region" aria-label={`${title} carousel`}>
-          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} />)}
+          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} linkToDetails={linkToDetails} />)}
         </div>
       )}
     </section>

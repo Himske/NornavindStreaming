@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import HeroBanner from './HeroBanner'
 import MovieRow from './MovieRow'
@@ -42,15 +43,15 @@ describe('movie components', () => {
     const card = renderToStaticMarkup(
       <MovieRow id="popular" title="Popular" movies={[{ id: 2, title: 'No poster' }]} loading={false} error="" />,
     )
-    const hero = renderToStaticMarkup(<HeroBanner movie={movie} />)
-    const fallback = renderToStaticMarkup(<HeroBanner />)
+    const hero = renderToStaticMarkup(<MemoryRouter><HeroBanner movie={movie} /></MemoryRouter>)
+    const fallback = renderToStaticMarkup(<MemoryRouter><HeroBanner /></MemoryRouter>)
 
     expect(card).toContain('Poster unavailable')
     expect(hero).toContain('https://image.tmdb.org/t/p/original/backdrop.jpg')
     expect(hero).toContain('A movie description.')
     expect(hero).toContain('disabled="">Play</button>')
-    expect(hero).toContain('disabled="">More info</button>')
-    expect(hero).toContain('Playback and details coming soon.')
+    expect(hero).toContain('href="/movie/1"')
+    expect(hero).toContain('Playback coming soon.')
     expect(fallback).toContain('Stories worth staying in for.')
     expect(fallback).not.toContain('>Play</button>')
   })

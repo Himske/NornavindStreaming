@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { api } from '../services/api'
+import MovieDetails from './MovieDetails'
+
+let root
+let container
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  vi.restoreAllMocks()
+  delete globalThis.IS_REACT_ACT_ENVIRONMENT
+})
+
+async function renderAt(path) {
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes><Route path="/movie/:movieId" element={<MovieDetails />} /></Routes>
+      </MemoryRouter>,
+    )
+  })
+}
+
+it('shows details, genres, rating and cast', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (endpoint) => (
+    endpoint === '/movies/7/cast'
+      ? { data: { cast: [{ id: 1, credit_id: 'a', name: 'Ann Actor', character: 'Hero' }] } }
+      : { data: { id: 7, title: 'Seven', overview: 'A story.', vote_average: 8.26, vote_count: 10, genres: [{ id: 1, name: 'Drama' }], release_date: '2020-05-01', runtime: 125 } }
+  ))
+
+  await renderAt('/movie/7')
+
+  const text = container.textContent
+  expect(text).toContain('Seven')
+  expect(text).toContain('A story.')
+  expect(text).toContain('Drama')
+  expect(text).toContain('8.3')
+  expect(text).toContain('2h 5m')
+  expect(text).toContain('Ann Actor')
+  expect(text).toContain('Hero')
+})
+
+it('still shows the movie when the cast request fails', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (endpoint) => {
+    if (endpoint.endsWith('/cast')) throw new Error('Network error')
+    return { data: { id: 7, title: 'Seven' } }
+  })
+
+  await renderAt('/movie/7')
+
+  expect(container.textContent).toContain('Seven')
+  expect(container.textContent).toContain('Unable to load the cast.')
+})
+
+it('shows not found for a 404', async () => {
+  vi.spyOn(api, 'get').mockRejectedValue({ response: { status: 404 } })
+
+  await renderAt('/movie/999')
+
+  expect(container.textContent).toContain('Movie not found.')
+})
+
+it('rejects a non-numeric id without requesting', async () => {
+  const get = vi.spyOn(api, 'get')
+
+  await renderAt('/movie/abc')
+
+  expect(get).not.toHaveBeenCalled()
+  expect(container.textContent).toContain('Movie not found')
+})

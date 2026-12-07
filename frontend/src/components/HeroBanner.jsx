@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { imageUrl } from '../services/api'
 
 export default function HeroBanner({ movie }) {
@@ -19,9 +20,9 @@ export default function HeroBanner({ movie }) {
           <>
             <div className="hero-actions">
               <button className="hero-action hero-action-play" type="button" disabled>Play</button>
-              <button className="hero-action hero-action-info" type="button" disabled>More info</button>
+              <Link className="hero-action hero-action-info" to={`/movie/${movie.id}`}>More info</Link>
             </div>
-            <p className="hero-action-note">Playback and details coming soon.</p>
+            <p className="hero-action-note">Playback coming soon.</p>
           </>
         )}
         <a className="primary-action" href="#browse">Explore movies <span aria-hidden="true">&nbsp;&rarr;</span></a>

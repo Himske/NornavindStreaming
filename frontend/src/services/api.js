@@ -32,6 +32,25 @@ export function getTvShows(endpoint, signal) {
   return getTitles(endpoint, signal, 'TV show')
 }
 
+export async function getMovieDetails(id, signal) {
+  const { data } = await api.get(`/movies/${id}`, { signal })
+  if (!data || typeof data.id !== 'number' || typeof data.title !== 'string') {
+    throw new Error('Invalid movie details response')
+  }
+  return {
+    ...data,
+    genres: Array.isArray(data.genres) ? data.genres : [],
+  }
+}
+
+export async function getMovieCast(id, signal) {
+  const { data } = await api.get(`/movies/${id}/cast`, { signal })
+  if (!Array.isArray(data?.cast)) {
+    throw new Error('Invalid movie cast response')
+  }
+  return data.cast
+}
+
 export function imageUrl(path, size) {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }
