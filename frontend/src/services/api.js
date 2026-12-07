@@ -59,6 +59,34 @@ export async function getTitleCast(kind, id, signal) {
   return data.cast
 }
 
+export async function getPerson(id, signal) {
+  const { data } = await api.get(`/people/${id}`, { signal })
+  if (!data || typeof data.id !== 'number' || typeof data.name !== 'string') {
+    throw new Error('Invalid person response')
+  }
+  return data
+}
+
+export async function getPersonCredits(id, signal) {
+  const { data } = await api.get(`/people/${id}/credits`, { signal })
+  if (!Array.isArray(data?.cast)) {
+    throw new Error('Invalid credits response')
+  }
+  const seen = new Set()
+  return data.cast
+    .filter((item) => item && typeof item.id === 'number' && (item.media_type === 'movie' || item.media_type === 'tv'))
+    .map((item) => ({
+      id: item.id,
+      mediaType: item.media_type,
+      title: item.title || item.name || 'Untitled',
+      date: item.release_date || item.first_air_date || '',
+      character: item.character || '',
+      poster_path: item.poster_path,
+    }))
+    .filter((item) => !seen.has(`${item.mediaType}-${item.id}`) && seen.add(`${item.mediaType}-${item.id}`))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+}
+
 export function imageUrl(path, size) {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }

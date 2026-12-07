@@ -590,3 +590,46 @@
   height: 100%;
   object-fit: cover;
 }
+
+.person-page {
+  padding: 0 clamp(1rem, 5vw, 4rem) 3rem;
+}
+
+.person-main {
+  padding-top: 7rem;
+}
+
+.person-facts {
+  display: grid;
+  gap: .4rem;
+  margin: .75rem 0 0;
+  color: #bbb;
+}
+
+.person-facts div {
+  display: flex;
+  gap: .5rem;
+}
+
+.person-facts dt {
+  color: #fff;
+  font-weight: 700;
+}
+
+.person-facts dd {
+  margin: 0;
+}
+
+.person-biography {
+  white-space: pre-line;
+}
+
+.filmography-list {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.cast-member .movie-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}

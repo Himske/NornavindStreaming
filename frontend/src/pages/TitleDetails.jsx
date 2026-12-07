@@ -126,11 +126,13 @@ export default function TitleDetails({ kind = 'movie' }) {
               const photo = imageUrl(member.profile_path, 'w185')
               return (
                 <li className="cast-member" key={member.credit_id || member.id}>
-                  <div className="cast-photo">
-                    {photo ? <img src={photo} alt="" loading="lazy" /> : <span aria-hidden="true">?</span>}
-                  </div>
-                  <strong>{member.name}</strong>
-                  {member.character && <span>{member.character}</span>}
+                  <Link className="movie-card-link" to={`/person/${member.id}`}>
+                    <div className="cast-photo">
+                      {photo ? <img src={photo} alt="" loading="lazy" /> : <span aria-hidden="true">?</span>}
+                    </div>
+                    <strong>{member.name}</strong>
+                    {member.character && <span>{member.character}</span>}
+                  </Link>
                 </li>
               )
             })}

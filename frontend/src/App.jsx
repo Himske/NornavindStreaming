@@ -9,6 +9,7 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
 import Login from './pages/Login'
+import PersonDetails from './pages/PersonDetails'
 import TitleDetails from './pages/TitleDetails'
 import Register from './pages/Register'
 import { getMovies, getTvShows } from './services/api'
@@ -87,6 +88,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/movie/:movieId" element={<TitleDetails />} />
           <Route path="/tv/:tvId" element={<TitleDetails kind="tv" />} />
+          <Route path="/person/:personId" element={<PersonDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
