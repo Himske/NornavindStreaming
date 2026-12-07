@@ -69,8 +69,8 @@ function Home() {
         </div>
         <MovieRow id="trending" title="Trending now" {...trending} />
         <MovieRow id="popular" title="Popular movies" {...popular} />
-        <MovieRow id="top-rated" title="Top rated movies" {...topRated} />
         <MovieRow id="popular-tv" title="Popular TV shows" emptyMessage="No TV shows available right now." {...popularTv} />
+        <MovieRow id="top-rated" title="Top rated movies" {...topRated} />
       </div>
     </>
   )
