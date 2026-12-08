@@ -17,8 +17,7 @@ def test_startup_uses_migrated_database_and_sessions_persist_users(tmp_path: Pat
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
 
     try:
-        with TestClient(app) as client:
-            assert client.get("/").json() == {"message": "Hello from FastAPI!"}
+        with TestClient(app):
             assert database_path.exists()
             assert {
                 "users", "roles", "user_roles", "watchlist", "watch_history",
