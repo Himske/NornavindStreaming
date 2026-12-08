@@ -315,9 +315,20 @@
 }
 
 .movie-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   scroll-snap-align: start;
   transition: transform .2s ease;
+}
+
+.movie-card > .movie-card-link,
+.filmography-list .cast-member > .movie-card-link {
+  flex: 1;
+}
+
+.search-grid > li > .movie-card {
+  height: 100%;
 }
 
 .movie-card:hover {
@@ -798,4 +809,41 @@
 .episode-meta {
   margin-bottom: .4rem;
   color: #888 !important;
+}
+
+.watchlist-control {
+  margin-top: .75rem;
+}
+
+.watchlist-button {
+  display: inline-block;
+  padding: .5rem .7rem;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #292929;
+  color: #fff;
+  font-size: .85rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.watchlist-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.movie-card .watchlist-button,
+.filmography-list .watchlist-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.25rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.watchlist-control p {
+  color: #ffb3b3;
+  font-size: .85rem;
 }

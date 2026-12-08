@@ -13,7 +13,9 @@ import PersonDetails from './pages/PersonDetails'
 import SearchResults from './pages/SearchResults'
 import TitleDetails from './pages/TitleDetails'
 import Register from './pages/Register'
+import Watchlist from './pages/Watchlist'
 import { getMovies, getTvShows } from './services/api'
+import WatchlistProvider from './watchlist/WatchlistProvider'
 import './App.css'
 
 function useMovieList(endpoint, fetchList = getMovies, label = 'movies') {
@@ -81,7 +83,7 @@ function Home() {
 
 export default function App() {
   return (
-    <div className="app-shell" id="top">
+    <WatchlistProvider><div className="app-shell" id="top">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
       <main id="main-content">
@@ -95,11 +97,12 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/account" element={<Account />} />
+            <Route path="/watchlist" element={<Watchlist />} />
           </Route>
           <Route path="*" element={<section className="auth-page"><h1>Page not found</h1></section>} />
         </Routes>
       </main>
       <Footer />
-    </div>
+    </div></WatchlistProvider>
   )
 }

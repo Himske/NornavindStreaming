@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../services/api'
+import { AuthContext } from '../auth/authContext'
+import WatchlistProvider from '../watchlist/WatchlistProvider'
 import TitleDetails from './TitleDetails'
 
 let root
@@ -26,9 +28,9 @@ afterEach(async () => {
 async function renderAt(path) {
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={[path]}>
+      <AuthContext.Provider value={{ status: 'anonymous' }}><WatchlistProvider><MemoryRouter initialEntries={[path]}>
         <Routes>\n          <Route path="/movie/:movieId" element={<TitleDetails />} />\n          <Route path="/tv/:tvId" element={<TitleDetails kind="tv" />} />\n        </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></WatchlistProvider></AuthContext.Provider>,
     )
   })
 }

@@ -13,6 +13,7 @@ export default function Navbar() {
         <div className="nav-links">
           <Link to="/">Home</Link>
           <a href="/#browse">Browse</a>
+          <Link to="/watchlist">Watchlist</Link>
           {status === 'authenticated' ? (
             <>
               <Link to="/account">Account</Link>

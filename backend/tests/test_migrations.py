@@ -16,6 +16,29 @@ from app.models.user import User
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
+def test_watchlist_upgrade_preserves_legacy_movie(tmp_path: Path):
+    engine = database.create_sqlite_engine(tmp_path / "legacy-watchlist.db")
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
+    try:
+        with engine.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "8a728cc66caa")
+            connection.execute(text(
+                "INSERT INTO users (username, email, password, email_confirmed, phone_number_confirmed, "
+                "access_failed_count, lockout_enabled, created_at, updated_at) VALUES "
+                "('alice', 'alice@example.com', 'hash', 1, 0, 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ))
+            connection.execute(text(
+                "INSERT INTO watchlist (user_id, movie_id, added_at) VALUES (1, 42, CURRENT_TIMESTAMP)"
+            ))
+            command.upgrade(config, "head")
+            assert connection.execute(text(
+                "SELECT user_id, tmdb_id, media_type FROM watchlist"
+            )).one() == (1, 42, "movie")
+    finally:
+        engine.dispose()
+
+
 def test_fresh_migration_matches_models_and_can_downgrade(tmp_path: Path, upgrade_database):
     engine = database.create_sqlite_engine(tmp_path / "fresh.db")
     try:

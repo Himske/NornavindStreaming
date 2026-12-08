@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
 import SeasonsSection from '../components/SeasonsSection'
+import WatchlistButton from '../components/WatchlistButton'
 import { getTitleCast, getTitleDetails, imageUrl } from '../services/api'
 
 function errorMessage(error, label) {
@@ -24,9 +25,13 @@ function plural(count, word) {
 }
 
 export default function TitleDetails({ kind = 'movie' }) {
-  const label = kind === 'tv' ? 'TV show' : 'Movie'
   const params = useParams()
   const rawId = params.movieId ?? params.tvId
+  return <TitleDetailsContent key={`${kind}:${rawId}`} kind={kind} rawId={rawId} />
+}
+
+function TitleDetailsContent({ kind, rawId }) {
+  const label = kind === 'tv' ? 'TV show' : 'Movie'
   const id = /^\d+$/.test(rawId) ? Number(rawId) : null
   const [state, setState] = useState({ movie: null, cast: [], castError: false, loading: true, error: '' })
   const [attempt, setAttempt] = useState(0)
@@ -98,6 +103,7 @@ export default function TitleDetails({ kind = 'movie' }) {
         <div className="details-info">
           <Link className="details-back" to="/">&larr; Back to home</Link>
           <h1 id="details-heading">{movie.title}</h1>
+          <WatchlistButton tmdbId={movie.id} mediaType={kind} title={movie.title} />
           {movie.tagline && <p className="details-tagline">{movie.tagline}</p>}
           <p className="details-meta">
             {rating && <span className="details-rating" aria-label={`Rating ${rating} out of 10 from ${movie.vote_count} votes`}>&#9733; {rating}</span>}

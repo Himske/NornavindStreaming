@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import WatchlistButton from '../components/WatchlistButton'
 import { getPerson, getPersonCredits, imageUrl } from '../services/api'
 
 function errorMessage(error) {
@@ -108,6 +109,7 @@ export default function PersonDetails() {
                     {credit.character && <span>as {credit.character}</span>}
                     {credit.date && <span>{credit.date.slice(0, 4)}</span>}
                   </Link>
+                  <WatchlistButton tmdbId={credit.id} mediaType={credit.mediaType} title={credit.title} />
                 </li>
               )
             })}

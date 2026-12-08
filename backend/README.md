@@ -184,6 +184,21 @@ failures and invalid responses return 502, timeouts return 504, and a missing
 TMDB token returns 503. The asynchronous `TMDBService` in `app.services.tmdb`
 is responsible for requests to TMDB.
 
+## Watchlist API
+
+All watchlist endpoints require a bearer access token and operate only on the
+authenticated user's entries. `GET /api/watchlist` returns entries with `id`,
+`tmdb_id`, `media_type` (`movie` or `tv`), and `added_at`.
+`POST /api/watchlist` accepts `{"tmdb_id": 42, "media_type": "movie"}` and
+returns the created entry (201), or 409 if already saved.
+`DELETE /api/watchlist/{id}` removes an entry by its watchlist entry ID (204);
+missing or other users' entries return 404. Only TMDB identifiers are stored;
+the frontend loads current details separately.
+
+Existing Alembic-versioned databases must run `uv run alembic upgrade head`
+from `backend/` before starting the application. The watchlist migration preserves existing movie
+entries; downgrading it requires removing TV entries first.
+
 ## Database and migrations
 
 The application and Alembic both use `backend/nornavind.db`, independently of
@@ -267,10 +282,10 @@ flags default to false, and `access_failed_count` defaults to zero.
 
 ### Watchlist and history
 
-`Watchlist` stores one entry per user and integer movie ID in `watchlist`, with
-an `added_at` timestamp. `WatchHistory` stores individual viewings, including
-repeat viewings, in `watch_history`, with a `watched_at` timestamp. Both
-reference users; movie IDs are not foreign keys because there is no movie table.
+`Watchlist` stores one entry per user, TMDB ID and media type, with an `added_at`
+timestamp. `WatchHistory` stores individual viewings, including repeat viewings,
+in `watch_history`, with a `watched_at` timestamp. Both reference users; TMDB
+IDs are not foreign keys because there is no movie table.
 
 ### Subscriptions
 

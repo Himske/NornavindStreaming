@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import WatchlistButton from '../components/WatchlistButton'
 import { imageUrl, searchContent } from '../services/api'
 
 const TYPE_LABELS = { movie: 'Movie', tv: 'TV show', person: 'Person' }
@@ -85,6 +86,9 @@ export default function SearchResults() {
                       {item.subtitle && ` · ${item.subtitle}`}
                     </p>
                   </Link>
+                  {item.mediaType !== 'person' && (
+                    <WatchlistButton tmdbId={item.id} mediaType={item.mediaType} title={item.title} />
+                  )}
                 </li>
               )
             })}
