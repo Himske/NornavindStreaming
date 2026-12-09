@@ -16,6 +16,7 @@ export default function Navbar() {
           <Link to="/watchlist">Watchlist</Link>
           {status === 'authenticated' ? (
             <>
+              <Link to="/subscription">Plans</Link>
               <Link to="/account">Account</Link>
               <button type="button" onClick={logout}>Sign out</button>
             </>

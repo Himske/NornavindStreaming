@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -13,6 +13,7 @@ class SubscriptionPlan(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
     price: Mapped[int]
+    quality: Mapped[str] = mapped_column(String(10), default="720p", server_default="720p")
     duration_days: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
@@ -49,3 +50,20 @@ class SubscriptionHistory(Base):
     archived_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     user: Mapped[User] = relationship()
+
+
+class PaymentTransaction(Base):
+    """Record of a simulated test payment. No real payment data is ever stored."""
+
+    __tablename__ = "payment_transactions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(String(36), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    subscription_id: Mapped[int] = mapped_column(ForeignKey("user_subscriptions.id"), index=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("subscription_plans.id"))
+    amount: Mapped[int]
+    currency: Mapped[str] = mapped_column(String(3), default="SEK")
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(20), default="simulated_success")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

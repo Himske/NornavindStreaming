@@ -847,3 +847,94 @@
   color: #ffb3b3;
   font-size: .85rem;
 }
+
+.subscription-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 6rem 1.5rem 3rem;
+}
+
+.subscription-status {
+  margin: 1rem 0 2rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #E50914;
+  background: #1f1f1f;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #1f1f1f;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.plan-card:hover,
+.plan-card.current {
+  transform: translateY(-3px);
+  border-color: #E50914;
+}
+
+.plan-card h2 {
+  margin: 0;
+}
+
+.plan-price {
+  margin: .75rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.plan-price span {
+  color: #b3b3b3;
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.plan-card dl {
+  flex: 1;
+  margin: 0 0 1rem;
+}
+
+.plan-card dt {
+  color: #b3b3b3;
+  font-size: .85rem;
+}
+
+.plan-card dd {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.plan-current {
+  color: #E50914;
+  font-weight: 700;
+}
+
+.simulated-notice {
+  padding: .75rem 1rem;
+  border: 1px dashed #b3b3b3;
+  border-radius: 4px;
+  color: #b3b3b3;
+  font-size: .9rem;
+}
+
+.form-error {
+  color: #ffb3b3;
+}
+
+a.primary-action {
+  display: inline-block;
+  text-decoration: none;
+}

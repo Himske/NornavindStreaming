@@ -20,7 +20,7 @@ def test_subscription_persistence_and_timestamps(tmp_path: Path):
     assert inspector.get_pk_constraint("subscription_plans")["constrained_columns"] == ["id"]
     assert inspector.get_pk_constraint("user_subscriptions")["constrained_columns"] == ["id"]
     assert {column["name"] for column in inspector.get_columns("subscription_plans")} == {
-        "id", "name", "price", "duration_days", "created_at", "updated_at"
+        "id", "name", "price", "quality", "duration_days", "created_at", "updated_at"
     }
     assert {column["name"] for column in inspector.get_columns("user_subscriptions")} == {
         "id", "user_id", "plan_id", "start_date", "end_date", "is_active", "created_at", "updated_at"

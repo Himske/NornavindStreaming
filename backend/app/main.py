@@ -10,6 +10,7 @@ from app.routers.auth import router as auth_router
 from app.routers.content import router as content_router
 from app.routers.movies import router as movies_router
 from app.routers.people import router as people_router
+from app.routers.subscription import router as subscription_router
 from app.routers.tv import router as tv_router
 from app.routers.user import router as user_router
 from app.routers.watchlist import router as watchlist_router
@@ -27,7 +28,7 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(auth_router, prefix="/api")
 app.include_router(user_router)
-for router in (movies_router, tv_router, content_router, people_router, watchlist_router):
+for router in (movies_router, tv_router, content_router, people_router, watchlist_router, subscription_router):
     app.include_router(router)
     app.include_router(router, prefix="/api")
 

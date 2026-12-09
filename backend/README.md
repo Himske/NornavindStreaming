@@ -309,3 +309,15 @@ remains a foreign key.
 User, role, and subscription models use UTC defaults for `created_at` and
 `updated_at`; SQLAlchemy updates `updated_at` when it emits an update. Watch
 timestamps also use UTC defaults.
+
+## Subscription API
+`GET /api/plans` (public) lists the Bronze (79 kr, 720p), Silver (119 kr, 1080p) and Gold (159 kr, 4K)
+plans, seeded by the `c7d2a95e1f30` migration (run `uv run alembic upgrade head`).
+The other endpoints require a bearer token and act on the authenticated user only:
+
+- `GET /api/subscription` returns the current active subscription, or `null`.
+- `POST /api/subscription` with `{"plan_id": 2, "simulated_payment": true}` is a **simulated** checkout: it records
+  a test row in `payment_transactions` (`is_simulated = true`) and activates the plan for its `duration_days`.
+  Any previous subscription is archived to `subscription_history`. No card data is accepted (unknown fields are
+  rejected with 422).
+- `DELETE /api/subscription` cancels the active subscription (204, or 404 when there is none).

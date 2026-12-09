@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 
 export default function Account() {
@@ -11,6 +12,7 @@ export default function Account() {
           <dt>Username</dt><dd>{user.username}</dd>
           <dt>Email</dt><dd>{user.email}</dd>
         </dl>
+        <p><Link to="/subscription">Manage subscription</Link></p>
       </div>
     </section>
   )

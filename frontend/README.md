@@ -11,3 +11,8 @@ Authentication uses `/api/auth/register`, `/api/auth/confirm-email`, `/api/auth/
 The access token is kept in `sessionStorage` to survive refresh in the same tab, and the current user is revalidated by FastAPI on reload. It is accessible to JavaScript and therefore vulnerable to XSS; use a secure HttpOnly cookie-based session for production. Sign-out clears the local session but does not revoke the JWT server-side; it remains valid until expiry. Protected frontend routes are for navigation only: backend resources must independently enforce authentication and authorization.
 
 Run `npm run lint`, `npm run build`, and `npx vitest run` to validate changes.
+
+## Subscriptions
+Signed-in users manage their plan at `/subscription` (plan comparison, status and cancellation). Selecting a plan
+opens `/checkout/:planId`, a clearly labelled simulated payment that never collects card details. Confirming calls
+`POST /api/subscription`, then `/payment-success` shows the test transaction and redirects to the homepage.

@@ -8,9 +8,12 @@ import MovieRow from './components/MovieRow'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
+import Checkout from './pages/Checkout'
 import Login from './pages/Login'
+import PaymentSuccess from './pages/PaymentSuccess'
 import PersonDetails from './pages/PersonDetails'
 import SearchResults from './pages/SearchResults'
+import Subscription from './pages/Subscription'
 import TitleDetails from './pages/TitleDetails'
 import Register from './pages/Register'
 import Watchlist from './pages/Watchlist'
@@ -98,6 +101,9 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/account" element={<Account />} />
             <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/subscription" element={<Subscription />} />
+            <Route path="/checkout/:planId" element={<Checkout />} />
+            <Route path="/payment-success" element={<PaymentSuccess />} />
           </Route>
           <Route path="*" element={<section className="auth-page"><h1>Page not found</h1></section>} />
         </Routes>
