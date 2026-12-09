@@ -18,6 +18,8 @@ export async function getHistory(token, signal) {
   if (!Array.isArray(data) || data.some((entry) => (
     !entry || !Number.isSafeInteger(entry.tmdb_id) || !['movie', 'tv'].includes(entry.media_type)
     || typeof entry.source_key !== 'string' || !Number.isFinite(entry.position_seconds)
+    || entry.position_seconds < 0 || !Number.isFinite(entry.duration_seconds)
+    || entry.duration_seconds < 0 || entry.position_seconds > entry.duration_seconds
   ))) throw new Error('Invalid history response')
   return data
 }

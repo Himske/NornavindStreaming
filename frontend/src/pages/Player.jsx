@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -10,10 +10,12 @@ import { getHistory, getPlayback, saveProgress } from '../services/playback'
 export default function Player() {
   const { mediaType, id } = useParams()
   const { token } = useAuth()
-  return <PlayerContent key={`${token}:${mediaType}:${id}`} token={token} mediaType={mediaType} rawId={id} />
+  const location = useLocation()
+  return <PlayerContent key={`${token}:${mediaType}:${id}:${location.key}`} token={token} mediaType={mediaType}
+    rawId={id} restart={location.state?.restart === true} requestedSource={location.state?.sourceKey} />
 }
 
-function PlayerContent({ token, mediaType, rawId }) {
+function PlayerContent({ token, mediaType, rawId, restart, requestedSource }) {
   const id = Number(rawId)
   const valid = ['movie', 'tv'].includes(mediaType) && /^\d+$/.test(rawId)
     && Number.isSafeInteger(id) && id > 0
@@ -118,9 +120,10 @@ function PlayerContent({ token, mediaType, rawId }) {
   }
 
   const stream = state.stream
-  const sample = stream.kind === 'sample' || fallback
+  const sample = stream.kind === 'sample' || fallback || requestedSource === 'sample:flower'
   const sourceKey = sample ? 'sample:flower' : stream.source_key
-  const resumeAt = state.history.find((entry) => (
+  const sourceChanged = requestedSource && requestedSource !== sourceKey
+  const resumeAt = restart || sourceChanged ? 0 : state.history.find((entry) => (
     entry.tmdb_id === id && entry.media_type === mediaType && entry.source_key === sourceKey
   ))?.position_seconds ?? 0
 
@@ -129,6 +132,7 @@ function PlayerContent({ token, mediaType, rawId }) {
       <Link to={`/${mediaType === 'tv' ? 'tv' : 'movie'}/${id}`}>&larr; Back to details</Link>
       <h1>Demo player</h1>
       <p>Playback is simulated. This is {sample ? 'a sample video' : 'a YouTube trailer'}, not the actual movie or show.</p>
+      {sourceChanged && <p role="status">The previously watched video is unavailable. Starting the current video from the beginning.</p>}
       {fallback && <p role="status">The trailer is unavailable. Playing the sample video instead.</p>}
       {sample ? (
         <SamplePlayer url={stream.sample_url} resumeAt={resumeAt} onProgress={(position, duration) => recordProgress(sourceKey, position, duration)} />

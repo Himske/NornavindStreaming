@@ -64,7 +64,7 @@ it('blocks playback without a subscription', async () => {
 
 it('resumes and saves HTML5 progress, and stops on subscription expiry', async () => {
   setup(sample, [{
-    tmdb_id: 42, media_type: 'movie', source_key: 'sample:flower', position_seconds: 12,
+    tmdb_id: 42, media_type: 'movie', source_key: 'sample:flower', position_seconds: 12, duration_seconds: 30,
   }])
   const post = vi.spyOn(api, 'post').mockResolvedValue({})
   await renderPlayer()
@@ -88,7 +88,7 @@ it('resumes and saves HTML5 progress, and stops on subscription expiry', async (
 
 it('uses a TMDB trailer, tracks progress, and falls back when it cannot play', async () => {
   setup(trailer, [{
-    tmdb_id: 42, media_type: 'tv', source_key: 'youtube:abcdefghijk', position_seconds: 12,
+    tmdb_id: 42, media_type: 'tv', source_key: 'youtube:abcdefghijk', position_seconds: 12, duration_seconds: 60,
   }])
   const post = vi.spyOn(api, 'post').mockResolvedValue({})
   let events
@@ -129,4 +129,16 @@ it('shows save failures and retries without losing progress', async () => {
   await act(async () => retry.click())
   expect(post).toHaveBeenCalledTimes(2)
   expect(container.textContent).not.toContain('Unable to save viewing progress')
+})
+
+it('starts from the beginning and explains when the requested source has changed', async () => {
+  setup(sample, [{
+    tmdb_id: 42, media_type: 'movie', source_key: 'sample:flower', position_seconds: 12, duration_seconds: 30,
+  }])
+  await renderPlayer({ pathname: '/player/movie/42', state: { sourceKey: 'youtube:abcdefghijk' } })
+  expect(container.textContent).toContain('previously watched video is unavailable')
+  const video = container.querySelector('video')
+  Object.defineProperty(video, 'duration', { configurable: true, value: 30 })
+  await act(async () => video.dispatchEvent(new Event('loadedmetadata')))
+  expect(video.currentTime).toBe(0)
 })

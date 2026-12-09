@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/authContext'
 import MovieCard from '../components/MovieCard'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import WatchHistory from '../components/WatchHistory'
 import { getTitleDetails } from '../services/api'
 import { useWatchlist } from '../watchlist/watchlistContext'
 
 export default function Watchlist() {
+  const { token } = useAuth()
   const { entries, loading, error, retry } = useWatchlist()
   const [details, setDetails] = useState({})
   const [attempt, setAttempt] = useState(0)
@@ -56,6 +59,7 @@ export default function Watchlist() {
                 })}
               </ul>
             )}
+      <WatchHistory key={token} token={token} />
     </section>
   )
 }
