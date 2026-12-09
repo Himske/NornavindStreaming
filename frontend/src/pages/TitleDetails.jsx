@@ -103,6 +103,7 @@ function TitleDetailsContent({ kind, rawId }) {
         <div className="details-info">
           <Link className="details-back" to="/">&larr; Back to home</Link>
           <h1 id="details-heading">{movie.title}</h1>
+          <Link className="hero-action hero-action-play" to={`/player/${kind}/${movie.id}`}>Play</Link>
           <WatchlistButton tmdbId={movie.id} mediaType={kind} title={movie.title} />
           {movie.tagline && <p className="details-tagline">{movie.tagline}</p>}
           <p className="details-meta">

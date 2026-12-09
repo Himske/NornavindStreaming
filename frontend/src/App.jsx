@@ -11,6 +11,7 @@ import Account from './pages/Account'
 import Checkout from './pages/Checkout'
 import Login from './pages/Login'
 import PaymentSuccess from './pages/PaymentSuccess'
+import Player from './pages/Player'
 import PersonDetails from './pages/PersonDetails'
 import SearchResults from './pages/SearchResults'
 import Subscription from './pages/Subscription'
@@ -104,6 +105,7 @@ export default function App() {
             <Route path="/subscription" element={<Subscription />} />
             <Route path="/checkout/:planId" element={<Checkout />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
+            <Route path="/player/:mediaType/:id" element={<Player />} />
           </Route>
           <Route path="*" element={<section className="auth-page"><h1>Page not found</h1></section>} />
         </Routes>

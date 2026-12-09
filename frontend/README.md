@@ -16,3 +16,14 @@ Run `npm run lint`, `npm run build`, and `npx vitest run` to validate changes.
 Signed-in users manage their plan at `/subscription` (plan comparison, status and cancellation). Selecting a plan
 opens `/checkout/:planId`, a clearly labelled simulated payment that never collects card details. Confirming calls
 `POST /api/subscription`, then `/payment-success` shows the test transaction and redirects to the homepage.
+
+## Demo player
+
+Use Play on a featured title or details page to open `/player/:mediaType/:id`.
+An active subscription is required. The player uses a TMDB YouTube trailer
+when available, falling back to the public
+[MDN CC0 sample video](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4)
+when no trailer is available or the embed cannot play. Playback is simulated:
+neither the trailer nor the sample is the actual movie or show. Loading a
+trailer contacts YouTube; loading the sample contacts MDN's hosting service.
+Progress is saved while playing and on pause, then resumed for the same source.

@@ -71,6 +71,12 @@ class TMDBService:
         _validate_id(tv_id, "tv_id")
         return await self._get(f"tv/{tv_id}/credits")
 
+    async def get_videos(self, media_type: str, content_id: int) -> dict[str, object]:
+        if media_type not in ("movie", "tv"):
+            raise ValueError("media_type must be movie or tv")
+        _validate_id(content_id, "content_id")
+        return await self._get(f"{media_type}/{content_id}/videos")
+
     async def get_tv_season(self, tv_id: int, season_number: int) -> dict[str, object]:
         _validate_id(tv_id, "tv_id")
         if isinstance(season_number, bool) or not isinstance(season_number, int) or season_number < 0:

@@ -321,3 +321,22 @@ The other endpoints require a bearer token and act on the authenticated user onl
   Any previous subscription is archived to `subscription_history`. No card data is accepted (unknown fields are
   rejected with 422).
 - `DELETE /api/subscription` cancels the active subscription (204, or 404 when there is none).
+
+## Playback and watch history
+
+Run `uv run alembic upgrade head` before starting the API. The playback migration
+preserves existing movie history and records progress separately for each media
+type and playback source.
+
+- `GET /api/stream/{media_type}/{id}` requires authentication and an active
+  subscription. It selects a TMDB YouTube trailer when available, otherwise
+  returns a public sample video. `media_type` is `movie` or `tv`.
+- `GET /api/history` requires authentication and returns only the current
+  user's history, including after a subscription expires.
+- `POST /api/history` requires an active subscription and accepts
+  `tmdb_id`, `media_type`, `source_key`, `position_seconds`, and
+  `duration_seconds`. Progress is saved per title and source.
+
+Playback is a demo, not the actual movie or show. The trailer and sample are
+publicly hosted by third parties: the API gates the application workflow, not
+access to those public videos, and is not DRM.

@@ -19,10 +19,9 @@ export default function HeroBanner({ movie }) {
         {movie && (
           <>
             <div className="hero-actions">
-              <button className="hero-action hero-action-play" type="button" disabled>Play</button>
+              <Link className="hero-action hero-action-play" to={`/player/movie/${movie.id}`}>Play</Link>
               <Link className="hero-action hero-action-info" to={`/movie/${movie.id}`}>More info</Link>
             </div>
-            <p className="hero-action-note">Playback coming soon.</p>
           </>
         )}
         <a className="primary-action" href="#browse">Explore movies <span aria-hidden="true">&nbsp;&rarr;</span></a>

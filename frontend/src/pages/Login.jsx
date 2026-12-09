@@ -27,7 +27,8 @@ export default function Login() {
       const from = location.state?.from
       const destination = typeof from === 'string'
         && (['/account', '/watchlist', '/subscription'].includes(from)
-          || /^\/(movie|tv|person|checkout)\/\d+$/.test(from) || /^\/search(?:\?[^#]*)?$/.test(from)) ? from : '/'
+          || /^\/(movie|tv|person|checkout)\/\d+$/.test(from)
+          || /^\/player\/(movie|tv)\/\d+$/.test(from) || /^\/search(?:\?[^#]*)?$/.test(from)) ? from : '/'
       navigate(destination, { replace: true })
     } catch (err) {
       setError(authError(err, 'Unable to sign in. Please try again.'))
