@@ -1,4 +1,4 @@
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,10 @@ def list_users(session: Session, offset: int, limit: int) -> list[tuple[User, bo
     return [(user, admin) for user, admin in session.execute(
         select(User, admin_exists).order_by(User.id).offset(offset).limit(limit)
     )]
+
+
+def count_users(session: Session) -> int:
+    return session.scalar(select(func.count()).select_from(User)) or 0
 
 
 def update_plan(session: Session, plan_id: int, data: PlanUpdate) -> SubscriptionPlan:

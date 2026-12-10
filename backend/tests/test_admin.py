@@ -56,6 +56,7 @@ def test_admin_can_list_and_grant_role_idempotently(admin_client):
     assert users.status_code == 200
     assert [(user["username"], user["is_admin"]) for user in users.json()] == [("admin", True), ("alice", False)]
     assert "password" not in users.json()[0]
+    assert users.headers["X-Total-Count"] == "3"
     assert client.get("/api/admin/users?offset=2", headers=admin).json()[0]["username"] == "bob"
     assert client.get("/api/auth/me", headers=alice).json()["is_admin"] is False
     assert client.put("/api/admin/users/2/admin", headers=admin).status_code == 204

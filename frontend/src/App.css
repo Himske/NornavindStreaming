@@ -678,12 +678,17 @@
   color: #fff;
 }
 
-.search-bar input:focus-visible, .search-pagination button:focus-visible {
+.pagination button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.search-bar button, .search-pagination button {
+.search-bar input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.search-bar button, .pagination button {
   padding: .5rem .9rem;
   border: 0;
   border-radius: 4px;
@@ -693,7 +698,7 @@
   cursor: pointer;
 }
 
-.search-bar button:disabled, .search-pagination button:disabled {
+.search-bar button:disabled, .pagination button:disabled {
   opacity: .5;
   cursor: not-allowed;
 }
@@ -785,13 +790,27 @@
   cursor: pointer;
 }
 
-.search-pagination {
+.pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: .5rem;
   margin-top: 2rem;
   color: #bbb;
+}
+
+.pagination button {
+  min-width: 2.5rem;
+}
+
+.pagination button.pagination-current {
+  background: #fff;
+  color: #141414;
+}
+
+.pagination-summary {
+  margin-left: .5rem;
 }
 
 .details-seasons {
@@ -1073,9 +1092,6 @@ a.primary-action {
 }
 
 .admin-pagination {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
   margin-top: 1rem;
 }
 

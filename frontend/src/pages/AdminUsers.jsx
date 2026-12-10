@@ -3,35 +3,36 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
-import { getAdminUsers, grantAdmin } from '../services/admin'
+import Pagination from '../components/Pagination'
+import { getAdminUsers, grantAdmin, USERS_PER_PAGE } from '../services/admin'
 import { requestError } from '../services/subscription'
 
 export default function AdminUsers() {
   const { token } = useAuth()
   const [offset, setOffset] = useState(0)
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState({ loading: true, users: [], error: '' })
+  const [state, setState] = useState({ loading: true, users: [], total: 0, error: '' })
   const [busy, setBusy] = useState(null)
   const [mutationError, setMutationError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
     getAdminUsers(token, offset, controller.signal)
-      .then((users) => {
-        if (!controller.signal.aborted) setState({ loading: false, users, error: '' })
+      .then(({ users, total }) => {
+        if (!controller.signal.aborted) setState({ loading: false, users, total, error: '' })
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setState({ loading: false, users: [], error: requestError(error, 'Unable to load users. Please try again.') })
+          setState({ loading: false, users: [], total: 0, error: requestError(error, 'Unable to load users. Please try again.') })
         }
       })
     return () => controller.abort()
   }, [token, offset, attempt])
 
-  function loadPage(nextOffset) {
-    setState({ loading: true, users: [], error: '' })
+  function loadPage(page) {
+    setState((current) => ({ ...current, loading: true, users: [], error: '' }))
     setMutationError('')
-    setOffset(nextOffset)
+    setOffset((page - 1) * USERS_PER_PAGE)
   }
 
   async function promote(user) {
@@ -77,13 +78,9 @@ export default function AdminUsers() {
                 ))}
               </ul>
             )}
-            <div className="admin-pagination">
-              <button type="button" className="watchlist-button" disabled={offset === 0 || busy !== null}
-                onClick={() => loadPage(offset - 50)}>Previous</button>
-              <span>Page {Math.floor(offset / 50) + 1}</span>
-              <button type="button" className="watchlist-button" disabled={state.users.length < 50 || busy !== null}
-                onClick={() => loadPage(offset + 50)}>Next</button>
-            </div>
+            <Pagination page={Math.floor(offset / USERS_PER_PAGE) + 1}
+              totalPages={Math.max(1, Math.ceil(state.total / USERS_PER_PAGE))}
+              onPageChange={loadPage} disabled={busy !== null} label="User pages" className="admin-pagination" />
           </>}
     </section>
   )

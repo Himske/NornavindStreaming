@@ -15,8 +15,10 @@ const users = [
   { id: 2, username: 'alice', email: 'alice@example.com', email_confirmed: true, is_admin: false },
 ]
 const plan = { id: 1, name: 'Bronze', price: 79, quality: '720p', duration_days: 30 }
+let total = users.length
 
 beforeEach(() => {
+  total = users.length
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   container = document.createElement('div')
   document.body.appendChild(container)
@@ -42,7 +44,7 @@ async function renderApp(path, user = admin) {
 
 function mockGet() {
   return vi.spyOn(api, 'get').mockImplementation(async (url) => {
-    if (url === '/admin/users') return { data: users }
+    if (url === '/admin/users') return { data: users, headers: { 'x-total-count': String(total) } }
     if (url === '/plans') return { data: [plan] }
     if (url === '/watchlist') return { data: [] }
     throw new Error(`Unexpected request: ${url}`)
@@ -55,6 +57,14 @@ it('denies the admin pages to regular users without requesting user data', async
   expect(container.textContent).toContain('Admin access required')
   expect(get.mock.calls.some(([url]) => url === '/admin/users')).toBe(false)
   expect(container.querySelector('a[href="/admin/users"]')).toBeNull()
+})
+
+it('jumps to the last page of users', async () => {
+  total = 120
+  const get = mockGet()
+  await renderApp('/admin/users')
+  await act(async () => container.querySelector('[aria-label="Last page"]').click())
+  expect(get).toHaveBeenLastCalledWith('/admin/users', expect.objectContaining({ params: { offset: 100, limit: 50 } }))
 })
 
 it('lists users and grants the admin role', async () => {

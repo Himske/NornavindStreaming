@@ -8,7 +8,7 @@ from app.database.session import get_session
 from app.models.user import User
 from app.schemas.admin import AdminUserResponse, PlanUpdate
 from app.schemas.subscription import PlanResponse
-from app.services.admin import grant_admin, is_admin, list_users, update_plan
+from app.services.admin import count_users, grant_admin, is_admin, list_users, update_plan
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -27,6 +27,7 @@ def get_users(
     offset: Annotated[int, Query(ge=0)] = 0, limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[AdminUserResponse]:
     response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Total-Count"] = str(count_users(session))
     return [
         AdminUserResponse(id=user.id, username=user.username, email=user.email,
                           email_confirmed=user.email_confirmed, is_admin=admin)
