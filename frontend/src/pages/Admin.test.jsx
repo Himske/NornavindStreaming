@@ -67,6 +67,18 @@ it('jumps to the last page of users', async () => {
   expect(get).toHaveBeenLastCalledWith('/admin/users', expect.objectContaining({ params: { offset: 100, limit: 50 } }))
 })
 
+it('shows account, admin and log out in the username dropdown', async () => {
+  mockGet()
+  await renderApp('/watchlist')
+  const links = () => [...container.querySelectorAll('.nav-links a')].map((a) => a.textContent)
+  expect(links()).toEqual(['Watchlist', 'Plans'])
+  expect(container.querySelector('.user-menu-list')).toBeNull()
+  await act(async () => container.querySelector('.user-menu-toggle').click())
+  expect(container.querySelector('.user-menu-toggle').textContent).toContain('admin')
+  expect([...container.querySelectorAll('.user-menu-list a, .user-menu-list button')].map((e) => e.textContent))
+    .toEqual(['Account', 'Admin', 'Log out'])
+})
+
 it('lists users and grants the admin role', async () => {
   mockGet()
   const put = vi.spyOn(api, 'put').mockResolvedValue({})
