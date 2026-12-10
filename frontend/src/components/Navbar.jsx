@@ -3,7 +3,7 @@ import { useAuth } from '../auth/authContext'
 import SearchBar from './SearchBar'
 
 export default function Navbar() {
-  const { status, logout } = useAuth()
+  const { status, logout, user } = useAuth()
 
   return (
     <header className="site-header">
@@ -17,6 +17,7 @@ export default function Navbar() {
           {status === 'authenticated' ? (
             <>
               <Link to="/subscription">Plans</Link>
+              {user?.is_admin && <Link to="/admin/users">Admin</Link>}
               <Link to="/account">Account</Link>
               <button type="button" onClick={logout}>Sign out</button>
             </>

@@ -66,7 +66,7 @@ def test_login_issues_verifiable_token_and_rejects_bad_tokens(client):
         assert me.headers["cache-control"] == "no-store"
         assert me.json().keys() == {
             "id", "username", "email", "email_confirmed", "phone_number",
-            "phone_number_confirmed", "created_at", "updated_at",
+            "phone_number_confirmed", "created_at", "updated_at", "is_admin",
         }
         assert me.json()["id"] == user_id
         assert me.json()["username"] == "alice"

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.session import verify_database_revision
+from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.content import router as content_router
 from app.routers.movies import router as movies_router
@@ -29,7 +30,7 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(auth_router, prefix="/api")
 app.include_router(user_router)
-for router in (movies_router, tv_router, content_router, people_router, watchlist_router, subscription_router, playback_router):
+for router in (movies_router, tv_router, content_router, people_router, watchlist_router, subscription_router, playback_router, admin_router):
     app.include_router(router)
     app.include_router(router, prefix="/api")
 

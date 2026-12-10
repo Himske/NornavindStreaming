@@ -26,6 +26,10 @@ class UserResponse(BaseModel):
     updated_at: datetime
 
 
+class CurrentUserResponse(UserResponse):
+    is_admin: bool
+
+
 class DevelopmentRegistrationResponse(BaseModel):
     user: UserResponse
     confirmation_token: str = Field(min_length=1, repr=False)

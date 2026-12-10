@@ -340,3 +340,23 @@ type and playback source.
 Playback is a demo, not the actual movie or show. The trailer and sample are
 publicly hosted by third parties: the API gates the application workflow, not
 access to those public videos, and is not DRM.
+
+## Administration
+
+Run `uv run alembic upgrade head` to seed the `admin` role. Create and confirm an
+account first, then grant the initial administrator role from the `backend/`
+directory with `uv run python -m app.grant_admin USERNAME` (use the exact
+username). The command operates on the configured local database; it does not
+create a user or change a password. Only trusted operators with local database
+access should run it.
+
+Administrators can list users (`GET /api/admin/users`, with `offset` and
+`limit`), grant the role (`PUT /api/admin/users/{id}/admin`) and edit an
+existing plan (`PUT /api/admin/plans/{id}`). Every endpoint checks the current
+role in the database on each request. The management page only grants roles; it
+does not revoke roles or delete users. `/api/auth/me` reports `is_admin` for
+navigation; a newly promoted user should refresh or sign in again.
+
+Plan name, price, quality and duration updates change the shared plan shown on
+existing subscriptions as well as future selections. Existing subscription end
+dates and recorded payment amounts are not modified.

@@ -17,6 +17,14 @@ Signed-in users manage their plan at `/subscription` (plan comparison, status an
 opens `/checkout/:planId`, a clearly labelled simulated payment that never collects card details. Confirming calls
 `POST /api/subscription`, then `/payment-success` shows the test transaction and redirects to the homepage.
 
+## Administration
+
+Admins can use `/admin/users` to list users and grant admin access, and
+`/admin/plans` to edit existing subscription plans. Backend authorization is
+required for all management requests. A newly promoted user must refresh or
+sign in again for the admin navigation to appear. See the backend README for
+the initial admin setup and the effect of plan edits on existing subscriptions.
+
 ## Demo player
 
 Use Play on a featured title or details page to open `/player/:mediaType/:id`.

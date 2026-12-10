@@ -7,7 +7,10 @@ import HeroBanner from './components/HeroBanner'
 import MovieRow from './components/MovieRow'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import AdminRoute from './components/AdminRoute'
 import Account from './pages/Account'
+import AdminPlans from './pages/AdminPlans'
+import AdminUsers from './pages/AdminUsers'
 import Checkout from './pages/Checkout'
 import Login from './pages/Login'
 import PaymentSuccess from './pages/PaymentSuccess'
@@ -106,6 +109,10 @@ export default function App() {
             <Route path="/checkout/:planId" element={<Checkout />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/player/:mediaType/:id" element={<Player />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/admin/plans" element={<AdminPlans />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+            </Route>
           </Route>
           <Route path="*" element={<section className="auth-page"><h1>Page not found</h1></section>} />
         </Routes>

@@ -26,7 +26,7 @@ export default function Login() {
       await login({ username: username.trim(), password })
       const from = location.state?.from
       const destination = typeof from === 'string'
-        && (['/account', '/watchlist', '/subscription'].includes(from)
+        && (['/account', '/watchlist', '/subscription', '/admin/users', '/admin/plans'].includes(from)
           || /^\/(movie|tv|person|checkout)\/\d+$/.test(from)
           || /^\/player\/(movie|tv)\/\d+$/.test(from) || /^\/search(?:\?[^#]*)?$/.test(from)) ? from : '/'
       navigate(destination, { replace: true })
