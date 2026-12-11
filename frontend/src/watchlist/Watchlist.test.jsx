@@ -190,6 +190,33 @@ it('shows latest history per title and lets viewers continue the recorded sample
   expect(video.currentTime).toBe(12)
 })
 
+it('shows full progress when the final second is treated as completed', async () => {
+  mockHistory([
+    { ...movieHistory, position_seconds: 29.2 },
+    { ...movieHistory, id: 2, media_type: 'tv', position_seconds: 28.9 },
+  ])
+  await renderApp('/watchlist')
+  const completed = container.querySelector('[aria-label="Film progress"]')
+  expect(completed.value).toBe(30)
+  expect(completed.max).toBe(30)
+  expect(completed.parentElement.textContent).toContain('100% watched')
+  expect(container.querySelector('[aria-label="Continue watching Film"]')).toBeNull()
+  expect(container.querySelector('[aria-label="Continue watching Show"]')).not.toBeNull()
+  expect(container.querySelector('[aria-label="Show progress"]').value).toBe(28.9)
+})
+
+it('does not show 100% for resumable or unstarted history', async () => {
+  mockHistory([
+    { ...movieHistory, position_seconds: 2998.5, duration_seconds: 3000 },
+    { ...movieHistory, id: 2, media_type: 'tv', position_seconds: 0 },
+  ])
+  await renderApp('/watchlist')
+  expect(container.querySelector('[aria-label="Film progress"]').parentElement.textContent).toContain('99% watched')
+  expect(container.querySelector('[aria-label="Continue watching Film"]')).not.toBeNull()
+  expect(container.querySelector('[aria-label="Show progress"]').parentElement.textContent).toContain('0% watched')
+  expect(container.querySelector('[aria-label="Continue watching Show"]')).toBeNull()
+})
+
 it('starts watch again from the beginning instead of restoring saved progress', async () => {
   mockHistory([movieHistory], {
     kind: 'youtube', source_key: 'youtube:abcdefghijk', video_id: 'abcdefghijk', sample_url: sampleUrl,

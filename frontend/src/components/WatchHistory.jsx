@@ -62,10 +62,13 @@ export default function WatchHistory({ token }) {
                 {state.entries.map((entry) => {
                   const title = entry.movie?.title || `${entry.media_type} ${entry.tmdb_id}`
                   const path = `/player/${entry.media_type}/${entry.tmdb_id}`
+                  const completed = entry.duration_seconds > 0 && entry.position_seconds > 0
+                    && entry.position_seconds >= entry.duration_seconds - 1
                   const canResume = entry.source_key !== 'legacy' && entry.position_seconds > 0
-                    && entry.position_seconds < entry.duration_seconds - 1
+                    && entry.duration_seconds > 0 && !completed
+                  const position = completed ? entry.duration_seconds : entry.position_seconds
                   const percentage = entry.duration_seconds > 0
-                    ? Math.round(entry.position_seconds / entry.duration_seconds * 100) : null
+                    ? completed ? 100 : Math.min(99, Math.round(position / entry.duration_seconds * 100)) : null
                   return (
                     <li className="history-card" key={`${entry.media_type}:${entry.tmdb_id}`}>
                       <MovieCard movie={entry.movie || { id: entry.tmdb_id, title }}
@@ -78,7 +81,7 @@ export default function WatchHistory({ token }) {
                       )}
                       {percentage !== null && (
                         <div className="history-progress">
-                          <progress value={entry.position_seconds} max={entry.duration_seconds} aria-label={`${title} progress`} />
+                          <progress value={position} max={entry.duration_seconds} aria-label={`${title} progress`} />
                           <span>{percentage}% watched</span>
                         </div>
                       )}
@@ -88,7 +91,8 @@ export default function WatchHistory({ token }) {
                             Continue watching
                           </Link>
                         )}
-                        <Link to={path} state={{ restart: true, sourceKey: entry.source_key === 'legacy' ? undefined : entry.source_key }}
+                        <Link className="history-watch-again" to={path}
+                          state={{ restart: true, sourceKey: entry.source_key === 'legacy' ? undefined : entry.source_key }}
                           aria-label={`Watch ${title} again`}>Watch again</Link>
                       </div>
                     </li>
