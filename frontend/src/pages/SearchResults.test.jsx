@@ -76,6 +76,29 @@ it('navigates to the results when the navbar form is submitted', async () => {
   expect(container.textContent).toContain('No results found')
 })
 
+it.each([19, 20])('retains all %i results on a paginated search page', async (count) => {
+  const results = Array.from({ length: count }, (_, index) => ({
+    id: index + 1, media_type: 'movie', title: `Film ${index + 1}`,
+  }))
+  vi.spyOn(api, 'get').mockResolvedValue({ data: { results, page: 1, total_pages: 3 } })
+  await renderAt('/search?q=film')
+  const links = [...container.querySelectorAll('.search-grid .movie-card-link')]
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(results.map((item) => `/movie/${item.id}`))
+  expect(container.querySelector('[aria-label="Last page"]')).not.toBeNull()
+})
+
+it.each([1, 3, 4])('uses the centered layout for %i single-page results', async (count) => {
+  const results = Array.from({ length: count }, (_, index) => ({
+    id: index + 1, media_type: 'movie', title: `Film ${index + 1}`,
+  }))
+  vi.spyOn(api, 'get').mockResolvedValue({ data: { results, page: 1, total_pages: 1 } })
+  await renderAt('/search?q=film')
+  const grid = container.querySelector('.search-grid.search-results-balanced')
+  expect(grid.querySelectorAll('.movie-card-link')).toHaveLength(count)
+  expect(grid.style.getPropertyValue('--search-card-width')).not.toBe('')
+  expect(container.querySelector('[aria-label="Search pages"]')).toBeNull()
+})
+
 it('shows an error with retry when the search fails', async () => {
   vi.spyOn(api, 'get').mockRejectedValue(new Error('Network error'))
 

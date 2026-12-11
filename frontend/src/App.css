@@ -31,9 +31,7 @@
 }
 
 .navbar {
-  max-width: 1600px;
   min-height: 82px;
-  margin: auto;
   padding: 1rem 5%;
   display: flex;
   flex-wrap: wrap;
@@ -202,8 +200,6 @@
 .hero-content {
   position: relative;
   width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
   padding: 140px 5% 90px;
 }
 
@@ -291,8 +287,6 @@
 }
 
 .movie-collection {
-  max-width: 1600px;
-  margin: 0 auto;
   padding: 0 5% 4rem;
 }
 
@@ -749,6 +743,26 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.search-results-balanced {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  max-width: var(--search-grid-width);
+  margin-inline: auto;
+}
+
+.search-results-balanced > li {
+  flex: 0 0 var(--search-card-width);
+  max-width: 150px;
+}
+
+@media (max-width: 900px) {
+  .search-results-balanced > li {
+    flex-basis: max(120px, var(--search-card-width));
+  }
 }
 
 .watch-history {
