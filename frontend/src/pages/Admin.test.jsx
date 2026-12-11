@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
 import { AuthContext } from '../auth/authContext'
+import Navbar from '../components/Navbar'
 import { api } from '../services/api'
 
 let root
@@ -71,12 +72,27 @@ it('shows account, admin and log out in the username dropdown', async () => {
   mockGet()
   await renderApp('/watchlist')
   const links = () => [...container.querySelectorAll('.nav-links a')].map((a) => a.textContent)
-  expect(links()).toEqual(['Watchlist', 'Plans'])
+  expect(links()).toEqual(['Home', 'Subscriptions', 'Watchlist'])
+  expect([...container.querySelector('.navbar').children].map((element) => element.className))
+    .toEqual(['brand', 'nav-links', 'search-bar', 'nav-links'])
   expect(container.querySelector('.user-menu-list')).toBeNull()
   await act(async () => container.querySelector('.user-menu-toggle').click())
   expect(container.querySelector('.user-menu-toggle').textContent).toContain('admin')
   expect([...container.querySelectorAll('.user-menu-list a, .user-menu-list button')].map((e) => e.textContent))
     .toEqual(['Account', 'Admin', 'Log out'])
+})
+
+it('shows public navigation and registration to signed-out users', async () => {
+  await act(async () => {
+    root.render(<MemoryRouter>
+      <AuthContext.Provider value={{ status: 'anonymous', user: null }}>
+        <Navbar />
+      </AuthContext.Provider>
+    </MemoryRouter>)
+  })
+  expect([...container.querySelectorAll('.nav-links a')].map((link) => [link.textContent, link.getAttribute('href')]))
+    .toEqual([['Home', '/'], ['Subscriptions', '/subscription'], ['Sign in', '/login'], ['Register', '/register']])
+  expect(container.querySelector('.user-menu')).toBeNull()
 })
 
 it('lists users and grants the admin role', async () => {

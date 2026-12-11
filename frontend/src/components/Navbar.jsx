@@ -46,16 +46,22 @@ export default function Navbar() {
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
         <Link className="brand" to="/">NORNAVIND</Link>
+        <div className="nav-links">
+          <Link to="/">Home</Link>
+          <Link to="/subscription">Subscriptions</Link>
+        </div>
         <SearchBar />
         <div className="nav-links">
           {status === 'authenticated' ? (
             <>
               <Link to="/watchlist">Watchlist</Link>
-              <Link to="/subscription">Plans</Link>
               <UserMenu user={user} onLogout={logout} />
             </>
           ) : status === 'anonymous' ? (
-            <Link to="/login">Sign in</Link>
+            <>
+              <Link to="/login">Sign in</Link>
+              <Link to="/register">Register</Link>
+            </>
           ) : null}
         </div>
       </nav>
