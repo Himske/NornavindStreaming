@@ -28,7 +28,6 @@ export default function HeroBanner({ movie }) {
             </div>
           </>
         )}
-        <a className="primary-action" href="#browse">Explore movies <span aria-hidden="true">&nbsp;&rarr;</span></a>
       </div>
     </section>
   )
