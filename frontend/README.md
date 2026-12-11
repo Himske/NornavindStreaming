@@ -13,8 +13,11 @@ The access token is kept in `sessionStorage` to survive refresh in the same tab,
 Run `npm run lint`, `npm run build`, and `npx vitest run` to validate changes.
 
 ## Subscriptions
-Signed-in users manage their plan at `/subscription` (plan comparison, status and cancellation). Selecting a plan
-opens `/checkout/:planId`, a clearly labelled simulated payment that never collects card details. Confirming calls
+Anyone can compare plans at `/subscription`; signed-out visitors are prompted to register and sign in to select one.
+Signed-in users can view their status and cancel renewal there. Plans automatically renew through simulated payments;
+cancellation is not refunded and preserves access through the end date. Plan changes are confirmed and take effect
+at the next renewal; choosing a plan after cancellation resumes renewal. Selecting a first plan opens `/checkout/:planId`,
+a clearly labelled simulated payment that never collects card details. Confirming calls
 `POST /api/subscription`, then `/payment-success` shows the test transaction and redirects to the homepage.
 
 ## Administration

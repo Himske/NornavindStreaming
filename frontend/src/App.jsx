@@ -102,10 +102,10 @@ export default function App() {
           <Route path="/search" element={<SearchResults />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/subscription" element={<Subscription />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/account" element={<Account />} />
             <Route path="/watchlist" element={<Watchlist />} />
-            <Route path="/subscription" element={<Subscription />} />
             <Route path="/checkout/:planId" element={<Checkout />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/player/:mediaType/:id" element={<Player />} />

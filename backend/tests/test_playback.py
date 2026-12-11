@@ -60,6 +60,18 @@ def test_stream_requires_auth_and_current_subscription(playback_client):
     with Session(engine) as session:
         subscription = session.query(UserSubscription).one()
         subscription.end_date = date.today() - timedelta(days=1)
+        subscription.auto_renew = False
+        session.commit()
+    assert client.get("/api/stream/movie/42", headers=alice).status_code == 403
+
+
+def test_cancellation_keeps_playback_until_end_date(playback_client):
+    client, (alice, _), engine, install = playback_client
+    install(lambda request: httpx.Response(200, json={"results": []}))
+    assert client.delete("/api/subscription", headers=alice).status_code == 204
+    assert client.get("/api/stream/movie/42", headers=alice).status_code == 200
+    with Session(engine) as session:
+        session.query(UserSubscription).one().end_date = date.today() - timedelta(days=1)
         session.commit()
     assert client.get("/api/stream/movie/42", headers=alice).status_code == 403
 

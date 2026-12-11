@@ -7,6 +7,11 @@ function validPlan(plan) {
     && typeof plan.quality === 'string' && Number.isInteger(plan.duration_days)
 }
 
+function validSubscription(data) {
+  return data && validPlan(data.plan) && typeof data.end_date === 'string' && typeof data.start_date === 'string'
+    && typeof data.auto_renew === 'boolean' && (data.next_plan === null || validPlan(data.next_plan))
+}
+
 export async function getPlans(signal) {
   const { data } = await api.get('/plans', { signal })
   if (!Array.isArray(data) || !data.every(validPlan)) throw new Error('Invalid plans response')
@@ -16,9 +21,13 @@ export async function getPlans(signal) {
 export async function getSubscription(token, signal) {
   const { data } = await api.get('/subscription', authConfig(token, signal))
   if (data === null) return null
-  if (!data || !validPlan(data.plan) || typeof data.end_date !== 'string' || typeof data.start_date !== 'string') {
-    throw new Error('Invalid subscription response')
-  }
+  if (!validSubscription(data)) throw new Error('Invalid subscription response')
+  return data
+}
+
+export async function schedulePlanChange(token, planId) {
+  const { data } = await api.put('/subscription/plan', { plan_id: planId }, authConfig(token))
+  if (!validSubscription(data)) throw new Error('Invalid subscription response')
   return data
 }
 

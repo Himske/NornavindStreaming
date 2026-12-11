@@ -23,7 +23,8 @@ def test_subscription_persistence_and_timestamps(tmp_path: Path):
         "id", "name", "price", "quality", "duration_days", "created_at", "updated_at"
     }
     assert {column["name"] for column in inspector.get_columns("user_subscriptions")} == {
-        "id", "user_id", "plan_id", "start_date", "end_date", "is_active", "created_at", "updated_at"
+        "id", "user_id", "plan_id", "next_plan_id", "start_date", "end_date", "is_active", "auto_renew",
+        "created_at", "updated_at"
     }
     assert {column["name"] for column in inspector.get_columns("subscription_history")} == {
         "id", "user_id", "subscription_id", "plan_id", "plan_name", "plan_price",

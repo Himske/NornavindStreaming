@@ -9,11 +9,19 @@ from app.models.user import User
 from app.schemas.subscription import (
     CheckoutResponse,
     PaymentResponse,
+    PlanChange,
     PlanResponse,
     SubscriptionCreate,
     SubscriptionResponse,
 )
-from app.services.subscription import cancel_subscription, get_current_subscription, list_plans, subscribe
+from app.services.subscription import (
+    SubscriptionConflict,
+    cancel_subscription,
+    get_current_subscription,
+    list_plans,
+    schedule_plan_change,
+    subscribe,
+)
 
 router = APIRouter(tags=["subscription"])
 
@@ -22,6 +30,8 @@ def _subscription_response(subscription) -> SubscriptionResponse:
     return SubscriptionResponse(
         id=subscription.id, plan=PlanResponse.model_validate(subscription.plan),
         start_date=subscription.start_date, end_date=subscription.end_date, status="active",
+        auto_renew=subscription.auto_renew,
+        next_plan=PlanResponse.model_validate(subscription.next_plan) if subscription.next_plan else None,
     )
 
 
@@ -49,8 +59,25 @@ def post_subscription(
         subscription, payment = subscribe(session, user.id, data.plan_id)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found") from exc
+    except SubscriptionConflict as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     response.headers["Cache-Control"] = "no-store"
     return CheckoutResponse(**_subscription_response(subscription).model_dump(), payment=PaymentResponse.model_validate(payment))
+
+
+@router.put("/subscription/plan", response_model=SubscriptionResponse)
+def change_plan(
+    data: PlanChange, response: Response, user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_session)],
+) -> SubscriptionResponse:
+    try:
+        subscription = schedule_plan_change(session, user.id, data.plan_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except SubscriptionConflict as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return _subscription_response(subscription)
 
 
 @router.delete("/subscription", status_code=status.HTTP_204_NO_CONTENT)

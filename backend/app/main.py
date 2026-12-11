@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -5,7 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database.session import verify_database_revision
+from app.database import session as database
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.content import router as content_router
@@ -16,12 +18,38 @@ from app.routers.subscription import router as subscription_router
 from app.routers.tv import router as tv_router
 from app.routers.user import router as user_router
 from app.routers.watchlist import router as watchlist_router
+from app.services.subscription import renew_due_subscriptions
+
+logger = logging.getLogger(__name__)
+
+
+def _process_renewals() -> None:
+    with database.SessionLocal() as session:
+        renew_due_subscriptions(session)
+
+
+async def _renewal_worker(stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.to_thread(_process_renewals)
+        except Exception:
+            logger.exception("Failed to process simulated subscription renewals; will retry")
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=60)
+        except TimeoutError:
+            pass
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    verify_database_revision()
-    yield
+    database.verify_database_revision()
+    stop = asyncio.Event()
+    worker = asyncio.create_task(_renewal_worker(stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await worker
 
 
 load_dotenv()

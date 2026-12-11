@@ -23,6 +23,12 @@ class SubscriptionCreate(BaseModel):
     simulated_payment: Literal[True]
 
 
+class PlanChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    plan_id: Annotated[int, Field(strict=True, gt=0)]
+
+
 class PaymentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -40,6 +46,8 @@ class SubscriptionResponse(BaseModel):
     start_date: date
     end_date: date
     status: Literal["active"]
+    auto_renew: bool
+    next_plan: PlanResponse | None
 
 
 class CheckoutResponse(SubscriptionResponse):

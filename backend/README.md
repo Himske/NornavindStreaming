@@ -293,13 +293,22 @@ IDs are not foreign keys because there is no movie table.
 `user_subscriptions`. Plan prices are integers in minor currency units: for
 example, `999` represents 9.99. A subscription references a user and plan,
 uses calendar dates for its start and end, and requires an explicit `is_active`
-value. Activation and expiration are not managed automatically.
+value. Existing active subscriptions and new subscriptions renew automatically.
+The end date is inclusive; after it passes, the running API processes simulated
+renewals and catches up missed periods after downtime. Every period records a
+simulated payment at the plan's current price and duration; no money is charged.
+Cancellation stops renewal without a refund and preserves access through the
+end date. A plan change is scheduled for renewal; it does not change the
+current plan or create an immediate payment. Selecting a plan while cancelled
+resumes automatic renewal. Cancelling again clears the scheduled change.
+Run `uv run alembic upgrade head` before starting the API.
 
 Call `archive_subscription(session, subscription_id)` from
 `app.services.subscription` to explicitly add a `subscription_history` snapshot.
 Each call creates a snapshot without changing the original subscription and
-participates in the caller's transaction; commit to save it. Archiving is not
-automatic. The snapshot records the plan name, price, and duration at archive
+participates in the caller's transaction; commit to save it. A plan change
+automatically archives the previous subscription when it takes effect at renewal.
+The snapshot records the plan name, price, and duration at archive
 time, which may differ from the values at subscription start. Its subscription
 and plan IDs are retained as values rather than foreign keys, while its user ID
 remains a foreign key.
@@ -315,12 +324,15 @@ timestamps also use UTC defaults.
 plans, seeded by the `c7d2a95e1f30` migration (run `uv run alembic upgrade head`).
 The other endpoints require a bearer token and act on the authenticated user only:
 
-- `GET /api/subscription` returns the current active subscription, or `null`.
+- `GET /api/subscription` returns the current active subscription, including its `auto_renew` flag and
+  optional `next_plan`, or `null`.
 - `POST /api/subscription` with `{"plan_id": 2, "simulated_payment": true}` is a **simulated** checkout: it records
   a test row in `payment_transactions` (`is_simulated = true`) and activates the plan for its `duration_days`.
-  Any previous subscription is archived to `subscription_history`. No card data is accepted (unknown fields are
-  rejected with 422).
-- `DELETE /api/subscription` cancels the active subscription (204, or 404 when there is none).
+  It rejects existing active subscriptions with 409. No card data is accepted (unknown fields are rejected with 422).
+- `PUT /api/subscription/plan` with `{"plan_id": 2}` schedules that plan for the next renewal and enables renewal.
+  Selecting the current plan clears a scheduled change; no payment is recorded until renewal.
+- `DELETE /api/subscription` disables renewal (204, or 404 when there is no renewable subscription);
+  access continues through the current end date, and any scheduled plan change is removed.
 
 ## Playback and watch history
 

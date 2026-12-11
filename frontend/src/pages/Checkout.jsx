@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
-import { getPlans, requestError, subscribeToPlan } from '../services/subscription'
+import { getPlans, getSubscription, requestError, subscribeToPlan } from '../services/subscription'
 
 export default function Checkout() {
   const { planId } = useParams()
@@ -16,9 +16,13 @@ export default function Checkout() {
 
   useEffect(() => {
     const controller = new AbortController()
-    getPlans(controller.signal)
-      .then((plans) => {
+    Promise.all([getPlans(controller.signal), getSubscription(token, controller.signal)])
+      .then(([plans, subscription]) => {
         if (controller.signal.aborted) return
+        if (subscription) {
+          setState({ plan: null, subscription, loading: false, error: '' })
+          return
+        }
         const plan = plans.find((item) => String(item.id) === planId)
         setState(plan ? { plan, loading: false, error: '' } : { plan: null, loading: false, error: 'Plan not found.' })
       })
@@ -26,7 +30,7 @@ export default function Checkout() {
         if (!controller.signal.aborted) setState({ plan: null, loading: false, error: requestError(error, 'Unable to load the plan. Please try again.') })
       })
     return () => controller.abort()
-  }, [planId, attempt])
+  }, [planId, token, attempt])
 
   async function confirm() {
     setPayError('')
@@ -41,6 +45,8 @@ export default function Checkout() {
   }
 
   const { plan } = state
+
+  if (state.subscription) return <Navigate to="/subscription" replace />
 
   return (
     <section className="auth-page">

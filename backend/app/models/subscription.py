@@ -25,14 +25,17 @@ class UserSubscription(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     plan_id: Mapped[int] = mapped_column(ForeignKey("subscription_plans.id"), index=True)
+    next_plan_id: Mapped[int | None] = mapped_column(ForeignKey("subscription_plans.id"))
     start_date: Mapped[date]
     end_date: Mapped[date]
     is_active: Mapped[bool]
+    auto_renew: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user: Mapped[User] = relationship()
-    plan: Mapped[SubscriptionPlan] = relationship()
+    plan: Mapped[SubscriptionPlan] = relationship(foreign_keys=[plan_id])
+    next_plan: Mapped[SubscriptionPlan | None] = relationship(foreign_keys=[next_plan_id])
 
 
 class SubscriptionHistory(Base):

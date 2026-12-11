@@ -16,6 +16,31 @@ from app.models.user import User
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
+def test_renewal_upgrade_enables_existing_subscriptions(tmp_path: Path):
+    engine = database.create_sqlite_engine(tmp_path / "legacy-subscription.db")
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
+    try:
+        with engine.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "e4b7f95a21cd")
+            connection.execute(text(
+                "INSERT INTO users (username, email, password, email_confirmed, phone_number_confirmed, "
+                "access_failed_count, lockout_enabled, created_at, updated_at) VALUES "
+                "('alice', 'alice@example.com', 'hash', 1, 0, 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ))
+            connection.execute(text(
+                "INSERT INTO user_subscriptions (user_id, plan_id, start_date, end_date, is_active, "
+                "created_at, updated_at) VALUES (1, 1, '2026-01-01', '2026-01-31', 1, "
+                "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ))
+            command.upgrade(config, "head")
+            assert connection.execute(text(
+                "SELECT is_active, auto_renew, end_date, next_plan_id FROM user_subscriptions"
+            )).one() == (1, 1, "2026-01-31", None)
+    finally:
+        engine.dispose()
+
+
 def test_watchlist_upgrade_preserves_legacy_movie(tmp_path: Path):
     engine = database.create_sqlite_engine(tmp_path / "legacy-watchlist.db")
     config = Config(str(BACKEND_DIR / "alembic.ini"))

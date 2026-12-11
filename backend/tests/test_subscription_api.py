@@ -1,15 +1,20 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 from pathlib import Path
+from threading import Event
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import main as main_module
 from app.core.security import create_access_token
 from app.database import session as database
 from app.main import app
-from app.models.subscription import PaymentTransaction, SubscriptionHistory
+from app.models.subscription import PaymentTransaction, SubscriptionHistory, SubscriptionPlan, UserSubscription
 from app.models.user import User
+from app.services.subscription import renew_due_subscriptions
 
 KEY = "test-key-" * 5
 
@@ -36,6 +41,10 @@ def subscription_client(tmp_path: Path, monkeypatch, upgrade_database):
 
 def checkout(client, headers, plan_id):
     return client.post("/api/subscription", json={"plan_id": plan_id, "simulated_payment": True}, headers=headers)
+
+
+def change_plan(client, headers, plan_id):
+    return client.put("/api/subscription/plan", json={"plan_id": plan_id}, headers=headers)
 
 
 def test_plans_are_seeded_and_public(subscription_client):
@@ -73,21 +82,163 @@ def test_checkout_activates_subscription_and_records_simulated_payment(subscript
         assert (payment.is_simulated, payment.reference) == (True, body["payment"]["reference"])
 
 
-def test_changing_plan_archives_previous_and_cancel_ends_subscription(subscription_client):
+def test_scheduled_plan_change_takes_effect_only_at_renewal(subscription_client):
     client, (alice, _), engine = subscription_client
     plans = {p["name"]: p["id"] for p in client.get("/api/plans").json()}
-    checkout(client, alice, plans["Bronze"])
-    checkout(client, alice, plans["Gold"])
-    assert client.get("/api/subscription", headers=alice).json()["plan"]["name"] == "Gold"
-
-    assert client.delete("/api/subscription", headers=alice).status_code == 204
-    assert client.get("/api/subscription", headers=alice).json() is None
-    assert client.delete("/api/subscription", headers=alice).status_code == 404
+    initial = checkout(client, alice, plans["Bronze"]).json()
+    scheduled = change_plan(client, alice, plans["Gold"])
+    assert scheduled.status_code == 200
+    assert scheduled.json()["plan"]["name"] == "Bronze"
+    assert scheduled.json()["end_date"] == initial["end_date"]
+    assert scheduled.json()["next_plan"]["name"] == "Gold"
+    assert checkout(client, alice, plans["Silver"]).status_code == 409
+    assert client.get("/api/subscription", headers=alice).json()["next_plan"]["name"] == "Gold"
 
     with Session(engine) as session:
-        assert [h.plan_name for h in session.scalars(select(SubscriptionHistory).order_by(SubscriptionHistory.id))] == [
-            "Bronze", "Gold",
-        ]
+        assert len(list(session.scalars(select(PaymentTransaction)))) == 1
+        assert not list(session.scalars(select(SubscriptionHistory)))
+        subscription = session.get(UserSubscription, initial["id"])
+        subscription.end_date = date.today()
+        session.commit()
+    assert client.get("/api/subscription", headers=alice).json()["plan"]["name"] == "Bronze"
+    with Session(engine) as session:
+        subscription = session.get(UserSubscription, initial["id"])
+        subscription.end_date = date.today() - timedelta(days=1)
+        session.commit()
+    renewed = client.get("/api/subscription", headers=alice).json()
+    assert renewed["plan"]["name"] == "Gold"
+    assert renewed["next_plan"] is None
+    assert renewed["start_date"] == date.today().isoformat()
+    with Session(engine) as session:
+        payments = list(session.scalars(select(PaymentTransaction).order_by(PaymentTransaction.id)))
+        assert [(p.plan_id, p.amount) for p in payments] == [(plans["Bronze"], 79), (plans["Gold"], 159)]
+        assert [h.plan_name for h in session.scalars(select(SubscriptionHistory))] == ["Bronze"]
+
+
+def test_scheduling_on_cancelled_subscription_resumes_renewal_and_cancellation_clears_change(subscription_client):
+    client, (alice, _), _ = subscription_client
+    checkout(client, alice, 1)
+    assert client.delete("/api/subscription", headers=alice).status_code == 204
+    resumed = change_plan(client, alice, 2).json()
+    assert resumed["plan"]["name"] == "Bronze"
+    assert resumed["next_plan"]["name"] == "Silver"
+    assert resumed["auto_renew"] is True
+    replaced = change_plan(client, alice, 3).json()
+    assert replaced["next_plan"]["name"] == "Gold"
+    kept = change_plan(client, alice, 1).json()
+    assert kept["next_plan"] is None
+    assert kept["auto_renew"] is True
+    change_plan(client, alice, 2)
+    assert client.delete("/api/subscription", headers=alice).status_code == 204
+    cancelled = client.get("/api/subscription", headers=alice).json()
+    assert cancelled["auto_renew"] is False
+    assert cancelled["next_plan"] is None
+    assert client.delete("/api/subscription", headers=alice).status_code == 404
+
+
+def test_plan_change_requires_authentication_and_valid_current_subscription(subscription_client):
+    client, (alice, bob), _ = subscription_client
+    assert client.put("/api/subscription/plan", json={"plan_id": 1}).status_code == 401
+    assert change_plan(client, alice, 1).status_code == 409
+    checkout(client, alice, 1)
+    assert change_plan(client, alice, 999).status_code == 404
+    assert change_plan(client, bob, 2).status_code == 409
+    assert client.get("/api/subscription", headers=alice).json()["next_plan"] is None
+
+
+def test_renewals_catch_up_once_and_skip_cancelled_subscriptions(subscription_client):
+    client, (alice, bob), engine = subscription_client
+    checkout(client, alice, 1)
+    checkout(client, bob, 1)
+    assert client.delete("/api/subscription", headers=bob).status_code == 204
+    old_end = date.today() - timedelta(days=61)
+    with Session(engine) as session:
+        for subscription in session.scalars(select(UserSubscription)):
+            subscription.end_date = old_end
+        session.commit()
+        renew_due_subscriptions(session)
+        renew_due_subscriptions(session)
+        subscriptions = list(session.scalars(select(UserSubscription).order_by(UserSubscription.user_id)))
+        assert subscriptions[0].end_date == old_end + timedelta(days=90)
+        assert subscriptions[1].end_date == old_end
+        payments = list(session.scalars(select(PaymentTransaction)))
+        assert len(payments) == 5
+        assert all(payment.is_simulated for payment in payments)
+    assert client.get("/api/subscription", headers=alice).json()["auto_renew"] is True
+    assert client.get("/api/subscription", headers=bob).json() is None
+
+
+def test_scheduled_plan_applies_during_missed_renewals(subscription_client):
+    client, (alice, _), engine = subscription_client
+    checkout(client, alice, 1)
+    change_plan(client, alice, 2)
+    old_end = date.today() - timedelta(days=15)
+    with Session(engine) as session:
+        session.get(SubscriptionPlan, 2).duration_days = 7
+        session.scalars(select(UserSubscription)).one().end_date = old_end
+        session.commit()
+        renew_due_subscriptions(session)
+        subscription = session.scalars(select(UserSubscription)).one()
+        assert subscription.plan_id == 2
+        assert subscription.end_date == old_end + timedelta(days=21)
+        payments = list(session.scalars(select(PaymentTransaction).order_by(PaymentTransaction.id)))
+        assert [(p.plan_id, p.amount) for p in payments] == [(1, 79), (2, 119), (2, 119), (2, 119)]
+        assert [h.plan_name for h in session.scalars(select(SubscriptionHistory))] == ["Bronze"]
+
+
+def test_concurrent_renewals_do_not_duplicate_payments(subscription_client):
+    client, (alice, _), engine = subscription_client
+    checkout(client, alice, 1)
+    change_plan(client, alice, 2)
+    with Session(engine) as session:
+        session.scalars(select(UserSubscription)).one().end_date = date.today() - timedelta(days=1)
+        session.commit()
+
+    def renew():
+        with Session(engine) as session:
+            renew_due_subscriptions(session)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda _: renew(), range(4)))
+    with Session(engine) as session:
+        payments = list(session.scalars(select(PaymentTransaction).order_by(PaymentTransaction.id)))
+        assert [(payment.plan_id, payment.amount) for payment in payments] == [(1, 79), (2, 119)]
+        subscription = session.scalars(select(UserSubscription)).one()
+        assert subscription.end_date == date.today() + timedelta(days=29)
+        assert subscription.plan_id == 2
+        assert subscription.next_plan_id is None
+        assert [h.plan_name for h in session.scalars(select(SubscriptionHistory))] == ["Bronze"]
+
+
+def test_server_startup_processes_overdue_renewals(tmp_path: Path, monkeypatch, upgrade_database):
+    engine = database.create_sqlite_engine(tmp_path / "renewal-startup.db")
+    upgrade_database(engine)
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
+    with Session(engine) as session:
+        user = User(username="alice", email="alice@example.com", password="hash", email_confirmed=True)
+        session.add(UserSubscription(user=user, plan_id=1, start_date=date.today() - timedelta(days=31),
+                                     end_date=date.today() - timedelta(days=1), is_active=True))
+        session.commit()
+
+    finished = Event()
+    process = main_module._process_renewals
+
+    def signal_after_processing():
+        try:
+            process()
+        finally:
+            finished.set()
+
+    monkeypatch.setattr(main_module, "_process_renewals", signal_after_processing)
+    try:
+        with TestClient(app):
+            assert finished.wait(5)
+        with Session(engine) as session:
+            assert session.scalars(select(UserSubscription)).one().end_date == date.today() + timedelta(days=29)
+            assert len(list(session.scalars(select(PaymentTransaction)))) == 1
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.parametrize("payload,expected", [
