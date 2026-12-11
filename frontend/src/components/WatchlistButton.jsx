@@ -1,18 +1,9 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
 import { useWatchlist } from '../watchlist/watchlistContext'
 
 export default function WatchlistButton({ tmdbId, mediaType, title }) {
   const { entries, status, loading, error, busy, toggle, retry } = useWatchlist()
   const [actionError, setActionError] = useState('')
-  const location = useLocation()
-  if (status === 'anonymous') {
-    return (
-      <div className="watchlist-control">
-        <Link className="watchlist-button" to="/login" state={{ from: location.pathname + location.search }}>Sign in to add to Watchlist</Link>
-      </div>
-    )
-  }
   if (status !== 'authenticated') return null
   if (loading) return <div className="watchlist-control"><span className="watchlist-status">Loading Watchlist...</span></div>
   if (error) return (

@@ -25,15 +25,34 @@ afterEach(async () => {
   delete globalThis.IS_REACT_ACT_ENVIRONMENT
 })
 
-async function renderAt(path) {
+async function renderAt(path, status = 'anonymous') {
   await act(async () => {
     root.render(
-      <AuthContext.Provider value={{ status: 'anonymous' }}><WatchlistProvider><MemoryRouter initialEntries={[path]}>
+      <AuthContext.Provider value={{ status, token: status === 'authenticated' ? 'test-token' : undefined }}><WatchlistProvider><MemoryRouter initialEntries={[path]}>
         <Routes>\n          <Route path="/movie/:movieId" element={<TitleDetails />} />\n          <Route path="/tv/:tvId" element={<TitleDetails kind="tv" />} />\n        </Routes>
       </MemoryRouter></WatchlistProvider></AuthContext.Provider>,
     )
   })
 }
+
+it.each([
+  ['/movie/7', '/movies/7', 'movie', 'Seven'],
+  ['/tv/7', '/tv/7', 'tv', 'Seven'],
+])('shows play and watchlist controls only for signed-in users on %s', async (path, endpoint, kind, title) => {
+  vi.spyOn(api, 'get').mockImplementation(async (url) => {
+    if (url === '/watchlist') return { data: [] }
+    if (url.endsWith('/cast')) return { data: { cast: [] } }
+    if (url === endpoint) return { data: { id: 7, title, name: title } }
+    throw new Error(`Unexpected request: ${url}`)
+  })
+  await renderAt(path)
+  expect(container.querySelector(`a[href="/player/${kind}/7"]`)).toBeNull()
+  expect(container.querySelector('.watchlist-control')).toBeNull()
+  expect(container.textContent).toContain(title)
+  await renderAt(path, 'authenticated')
+  expect(container.querySelector(`a[href="/player/${kind}/7"]`)).not.toBeNull()
+  expect(container.querySelector(`[aria-label="Add ${title} to Watchlist"]`)).not.toBeNull()
+})
 
 it('shows details, genres, rating and cast', async () => {
   vi.spyOn(api, 'get').mockImplementation(async (endpoint) => (

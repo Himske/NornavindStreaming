@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
+import { useAuth } from '../auth/authContext'
 import { imageUrl } from '../services/api'
 
 export default function HeroBanner({ movie }) {
+  const { status } = useAuth()
   const backdrop = imageUrl(movie?.backdrop_path, 'original')
 
   return (
@@ -19,7 +21,9 @@ export default function HeroBanner({ movie }) {
         {movie && (
           <>
             <div className="hero-actions">
-              <Link className="hero-action hero-action-play" to={`/player/movie/${movie.id}`}>Play</Link>
+              {status === 'authenticated' && (
+                <Link className="hero-action hero-action-play" to={`/player/movie/${movie.id}`}>Play</Link>
+              )}
               <Link className="hero-action hero-action-info" to={`/movie/${movie.id}`}>More info</Link>
             </div>
           </>

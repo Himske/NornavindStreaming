@@ -54,6 +54,8 @@ it('searches from the navbar and shows linked movie, TV and person results', asy
   expect(container.querySelector('a[href="/movie/1"]')).not.toBeNull()
   expect(container.querySelector('a[href="/tv/2"]')).not.toBeNull()
   expect(container.querySelector('a[href="/person/3"]')).not.toBeNull()
+  expect(container.querySelector('.watchlist-control')).toBeNull()
+  expect(container.textContent).not.toContain('Sign in to add to Watchlist')
   expect(container.textContent).toContain('Page 1 of 3')
 })
 

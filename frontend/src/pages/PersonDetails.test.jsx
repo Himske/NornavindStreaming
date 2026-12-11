@@ -60,6 +60,7 @@ it('shows biography and a deduplicated filmography sorted by newest', async () =
   expect(text.match(/New Show/g)).toHaveLength(1)
   expect(container.querySelector('a[href="/tv/2"]')).not.toBeNull()
   expect(container.querySelector('a[href="/movie/1"]')).not.toBeNull()
+  expect(container.querySelector('.watchlist-control')).toBeNull()
 })
 
 it('still shows the biography when the filmography fails', async () => {

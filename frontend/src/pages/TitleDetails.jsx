@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useAuth } from '../auth/authContext'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
 import SeasonsSection from '../components/SeasonsSection'
@@ -31,6 +32,7 @@ export default function TitleDetails({ kind = 'movie' }) {
 }
 
 function TitleDetailsContent({ kind, rawId }) {
+  const { status } = useAuth()
   const label = kind === 'tv' ? 'TV show' : 'Movie'
   const id = /^\d+$/.test(rawId) ? Number(rawId) : null
   const [state, setState] = useState({ movie: null, cast: [], castError: false, loading: true, error: '' })
@@ -103,7 +105,9 @@ function TitleDetailsContent({ kind, rawId }) {
         <div className="details-info">
           <Link className="details-back" to="/">&larr; Back to home</Link>
           <h1 id="details-heading">{movie.title}</h1>
-          <Link className="hero-action hero-action-play" to={`/player/${kind}/${movie.id}`}>Play</Link>
+          {status === 'authenticated' && (
+            <Link className="hero-action hero-action-play" to={`/player/${kind}/${movie.id}`}>Play</Link>
+          )}
           <WatchlistButton tmdbId={movie.id} mediaType={kind} title={movie.title} />
           {movie.tagline && <p className="details-tagline">{movie.tagline}</p>}
           <p className="details-meta">

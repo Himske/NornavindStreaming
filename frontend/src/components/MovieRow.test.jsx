@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { AuthContext } from '../auth/authContext'
 import HeroBanner from './HeroBanner'
 import MovieRow from './MovieRow'
 
@@ -43,8 +44,12 @@ describe('movie components', () => {
     const card = renderToStaticMarkup(
       <MovieRow id="popular" title="Popular" movies={[{ id: 2, title: 'No poster' }]} loading={false} error="" />,
     )
-    const hero = renderToStaticMarkup(<MemoryRouter><HeroBanner movie={movie} /></MemoryRouter>)
-    const fallback = renderToStaticMarkup(<MemoryRouter><HeroBanner /></MemoryRouter>)
+    const hero = renderToStaticMarkup(
+      <AuthContext.Provider value={{ status: 'authenticated' }}><MemoryRouter><HeroBanner movie={movie} /></MemoryRouter></AuthContext.Provider>,
+    )
+    const fallback = renderToStaticMarkup(
+      <AuthContext.Provider value={{ status: 'anonymous' }}><MemoryRouter><HeroBanner /></MemoryRouter></AuthContext.Provider>,
+    )
 
     expect(card).toContain('Poster unavailable')
     expect(hero).toContain('https://image.tmdb.org/t/p/original/backdrop.jpg')

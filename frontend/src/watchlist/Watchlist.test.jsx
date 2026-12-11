@@ -43,6 +43,7 @@ it('adds and removes a movie and updates every matching card', async () => {
   const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { id: 4, tmdb_id: 42, media_type: 'movie' } })
   const remove = vi.spyOn(api, 'delete').mockResolvedValue({})
   await renderApp('/')
+  expect(container.querySelector('a[href="/player/movie/42"]')).not.toBeNull()
   const add = container.querySelector('[aria-label="Add Film to Watchlist"]')
   expect(add).not.toBeNull()
   await act(async () => add.click())
@@ -53,6 +54,23 @@ it('adds and removes a movie and updates every matching card', async () => {
   await act(async () => container.querySelector('[aria-label="Remove Film from Watchlist"]').click())
   expect(remove).toHaveBeenCalledWith('/watchlist/4', expect.anything())
   expect(container.querySelectorAll('[aria-label="Add Film to Watchlist"]')).toHaveLength(3)
+})
+
+it('hides home playback and watchlist controls when signed out or checking the session', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (url) => {
+    if (url === '/watchlist') return { data: [] }
+    if (url === '/tv/popular') return { data: { results: [] } }
+    return { data: { results: [{ id: 42, title: 'Film' }] } }
+  })
+  await renderApp('/')
+  expect(container.querySelector('a[href="/player/movie/42"]')).not.toBeNull()
+  expect(container.querySelector('[aria-label="Add Film to Watchlist"]')).not.toBeNull()
+  for (const status of ['loading', 'anonymous']) {
+    await renderApp('/', { status, user: null })
+    expect(container.querySelector('a[href="/player/movie/42"]')).toBeNull()
+    expect(container.querySelector('.watchlist-control')).toBeNull()
+    expect(container.querySelector('a[href="/movie/42"]')).not.toBeNull()
+  }
 })
 
 it('loads saved TV details and allows removal if details fail', async () => {
