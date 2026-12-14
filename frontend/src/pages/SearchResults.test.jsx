@@ -99,6 +99,20 @@ it.each([1, 3, 4])('uses the centered layout for %i single-page results', async 
   expect(container.querySelector('[aria-label="Search pages"]')).toBeNull()
 })
 
+it.each([[9, 'calc(1350px + 4rem)'], [10, 'calc(750px + 2rem)']])(
+  'uses the expected row width for %i results',
+  async (count, gridWidth) => {
+    const results = Array.from({ length: count }, (_, index) => ({
+      id: index + 1, media_type: 'movie', title: `Film ${index + 1}`,
+    }))
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { results, page: 1, total_pages: 2 } })
+
+    await renderAt('/search?q=film')
+
+    expect(container.querySelector('.search-grid').style.getPropertyValue('--search-grid-width')).toBe(gridWidth)
+  },
+)
+
 it('shows an error with retry when the search fails', async () => {
   vi.spyOn(api, 'get').mockRejectedValue(new Error('Network error'))
 

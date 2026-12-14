@@ -66,7 +66,7 @@ it('shows biography and a deduplicated filmography sorted by newest', async () =
 })
 
 it('paginates credits without refetching and resets for another person', async () => {
-  const cast = Array.from({ length: 41 }, (_, index) => ({
+  const cast = Array.from({ length: 49 }, (_, index) => ({
     id: index + 1,
     media_type: 'movie',
     title: `Film ${index + 1}`,
@@ -94,16 +94,16 @@ it('paginates credits without refetching and resets for another person', async (
   expect(container.querySelector('a[href="/movie/20"]')).toBeNull()
 
   await act(async () => container.querySelector('[aria-label="Last page"]').click())
-  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(1)
-  expect(grid.style.getPropertyValue('--search-grid-width')).toBe('calc(150px + 0rem)')
-  expect(grid.style.getPropertyValue('--search-card-width')).toBe('calc(100% - 0rem)')
-  expect(container.querySelector('a[href="/movie/41"]')).not.toBeNull()
+  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(9)
+  expect(grid.style.getPropertyValue('--search-grid-width')).toBe('calc(1350px + 4rem)')
+  expect(grid.style.getPropertyValue('--search-card-width')).toBe('calc(11.11111111111111% - 0.4444444444444444rem)')
+  expect(container.querySelector('a[href="/movie/49"]')).not.toBeNull()
   expect(get).toHaveBeenCalledTimes(2)
 
   await act(async () => container.querySelector('a[href="/person/10"]').click())
   expect(container.querySelector('[aria-label="Filmography pages"]').textContent).toContain('Page 1 of 3')
   expect(container.querySelector('a[href="/movie/1"]')).not.toBeNull()
-  expect(container.querySelector('a[href="/movie/41"]')).toBeNull()
+  expect(container.querySelector('a[href="/movie/49"]')).toBeNull()
 })
 
 it.each([[20, false], [21, true]])('shows pagination for %i credits: %s', async (count, hasPagination) => {

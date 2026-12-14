@@ -1,5 +1,5 @@
 export function balancedLayout(itemCount) {
-  const columns = Math.ceil(itemCount / 2)
+  const columns = itemCount < 10 ? itemCount : Math.ceil(itemCount / 2)
   if (columns === 0) return undefined
 
   return {

@@ -640,6 +640,10 @@
   padding-top: 7rem;
 }
 
+.person-main > .details-poster {
+  align-self: flex-start;
+}
+
 .person-facts {
   display: grid;
   gap: .4rem;
