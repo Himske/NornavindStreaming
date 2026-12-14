@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { balancedLayout } from '../components/balancedLayout'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Pagination from '../components/Pagination'
@@ -59,13 +60,7 @@ export default function SearchResults() {
   }
 
   const { results, totalPages, loading, error } = state
-  const columns = Math.ceil(results.length / 2)
-  const balancedLayout = columns > 0
-    ? {
-      '--search-grid-width': `calc(${columns * 150}px + ${(columns - 1) * 0.5}rem)`,
-      '--search-card-width': `calc(${100 / columns}% - ${0.5 * (columns - 1) / columns}rem)`,
-    }
-    : undefined
+  const layout = balancedLayout(results.length)
 
   return (
     <section className="search-page" aria-labelledby="search-heading">
@@ -78,7 +73,7 @@ export default function SearchResults() {
         <p className="row-state">No results found for &ldquo;{query}&rdquo;.</p>
       ) : (
         <>
-          <ul className={`search-grid${balancedLayout ? ' search-results-balanced' : ''}`} style={balancedLayout}>
+          <ul className={`search-grid${layout ? ' search-results-balanced' : ''}`} style={layout}>
             {results.map((item) => {
               const image = imageUrl(item.image, 'w342')
               return (

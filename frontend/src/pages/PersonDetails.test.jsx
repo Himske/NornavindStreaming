@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../services/api'
 import { AuthContext } from '../auth/authContext'
@@ -25,10 +25,11 @@ afterEach(async () => {
   delete globalThis.IS_REACT_ACT_ENVIRONMENT
 })
 
-async function renderAt(path) {
+async function renderAt(path, otherPerson = false) {
   await act(async () => {
     root.render(
       <AuthContext.Provider value={{ status: 'anonymous' }}><WatchlistProvider><MemoryRouter initialEntries={[path]}>
+        {otherPerson && <Link to="/person/10">Other person</Link>}
         <Routes><Route path="/person/:personId" element={<PersonDetails />} /></Routes>
       </MemoryRouter></WatchlistProvider></AuthContext.Provider>,
     )
@@ -61,6 +62,61 @@ it('shows biography and a deduplicated filmography sorted by newest', async () =
   expect(container.querySelector('a[href="/tv/2"]')).not.toBeNull()
   expect(container.querySelector('a[href="/movie/1"]')).not.toBeNull()
   expect(container.querySelector('.watchlist-control')).toBeNull()
+  expect(container.querySelector('[aria-label="Filmography pages"]')).toBeNull()
+})
+
+it('paginates credits without refetching and resets for another person', async () => {
+  const cast = Array.from({ length: 41 }, (_, index) => ({
+    id: index + 1,
+    media_type: 'movie',
+    title: `Film ${index + 1}`,
+    release_date: '2020-01-01',
+  }))
+  const get = vi.spyOn(api, 'get').mockImplementation(async (endpoint) => (
+    endpoint.endsWith('/credits')
+      ? { data: { cast } }
+      : { data: { id: Number(endpoint.split('/').pop()), name: 'Actor' } }
+  ))
+
+  await renderAt('/person/9', true)
+
+  const grid = container.querySelector('.filmography-list.search-results-balanced')
+  expect(grid.style.getPropertyValue('--search-grid-width')).toBe('calc(1500px + 4.5rem)')
+  expect(grid.style.getPropertyValue('--search-card-width')).toBe('calc(10% - 0.45rem)')
+  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(20)
+  expect(container.querySelector('a[href="/movie/20"]')).not.toBeNull()
+  expect(container.querySelector('a[href="/movie/21"]')).toBeNull()
+  expect(container.querySelector('[aria-label="Filmography pages"]').textContent).toContain('Page 1 of 3')
+
+  await act(async () => container.querySelector('[aria-label="Next page"]').click())
+  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(20)
+  expect(container.querySelector('a[href="/movie/21"]')).not.toBeNull()
+  expect(container.querySelector('a[href="/movie/20"]')).toBeNull()
+
+  await act(async () => container.querySelector('[aria-label="Last page"]').click())
+  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(1)
+  expect(grid.style.getPropertyValue('--search-grid-width')).toBe('calc(150px + 0rem)')
+  expect(grid.style.getPropertyValue('--search-card-width')).toBe('calc(100% - 0rem)')
+  expect(container.querySelector('a[href="/movie/41"]')).not.toBeNull()
+  expect(get).toHaveBeenCalledTimes(2)
+
+  await act(async () => container.querySelector('a[href="/person/10"]').click())
+  expect(container.querySelector('[aria-label="Filmography pages"]').textContent).toContain('Page 1 of 3')
+  expect(container.querySelector('a[href="/movie/1"]')).not.toBeNull()
+  expect(container.querySelector('a[href="/movie/41"]')).toBeNull()
+})
+
+it.each([[20, false], [21, true]])('shows pagination for %i credits: %s', async (count, hasPagination) => {
+  vi.spyOn(api, 'get').mockImplementation(async (endpoint) => (
+    endpoint.endsWith('/credits')
+      ? { data: { cast: Array.from({ length: count }, (_, index) => ({ id: index + 1, media_type: 'movie', title: `Film ${index + 1}` })) } }
+      : { data: { id: 9, name: 'Actor' } }
+  ))
+
+  await renderAt('/person/9')
+
+  expect(container.querySelectorAll('.filmography-list li')).toHaveLength(20)
+  expect(Boolean(container.querySelector('[aria-label="Filmography pages"]'))).toBe(hasPagination)
 })
 
 it('still shows the biography when the filmography fails', async () => {

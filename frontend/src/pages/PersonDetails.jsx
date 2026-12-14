@@ -1,15 +1,49 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { balancedLayout } from '../components/balancedLayout'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import Pagination from '../components/Pagination'
 import WatchlistButton from '../components/WatchlistButton'
 import { getPerson, getPersonCredits, imageUrl } from '../services/api'
+
+const CREDITS_PER_PAGE = 20
 
 function errorMessage(error) {
   if (error.response?.status === 404) return 'Person not found.'
   return typeof error.response?.data?.detail === 'string'
     ? error.response.data.detail
     : 'Unable to load this person. Please try again.'
+}
+
+function Filmography({ credits }) {
+  const [page, setPage] = useState(1)
+  const totalPages = Math.ceil(credits.length / CREDITS_PER_PAGE)
+  const visibleCredits = credits.slice((page - 1) * CREDITS_PER_PAGE, page * CREDITS_PER_PAGE)
+
+  return (
+    <>
+      <ul className="cast-list filmography-list search-results-balanced" style={balancedLayout(visibleCredits.length)}>
+        {visibleCredits.map((credit) => {
+          const poster = imageUrl(credit.poster_path, 'w185')
+          return (
+            <li className="cast-member" key={`${credit.mediaType}-${credit.id}`}>
+              <Link className="movie-card-link" to={`/${credit.mediaType}/${credit.id}`}>
+                <div className="cast-photo">
+                  {poster ? <img src={poster} alt="" loading="lazy" /> : <span aria-hidden="true">?</span>}
+                </div>
+                <strong>{credit.title}</strong>
+                {credit.character && <span>as {credit.character}</span>}
+                {credit.date && <span>{credit.date.slice(0, 4)}</span>}
+              </Link>
+              <WatchlistButton tmdbId={credit.id} mediaType={credit.mediaType} title={credit.title} />
+            </li>
+          )
+        })}
+      </ul>
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} label="Filmography pages" />
+    </>
+  )
 }
 
 export default function PersonDetails() {
@@ -96,24 +130,7 @@ export default function PersonDetails() {
         ) : credits.length === 0 ? (
           <p className="row-state">No filmography available.</p>
         ) : (
-          <ul className="cast-list filmography-list">
-            {credits.map((credit) => {
-              const poster = imageUrl(credit.poster_path, 'w185')
-              return (
-                <li className="cast-member" key={`${credit.mediaType}-${credit.id}`}>
-                  <Link className="movie-card-link" to={`/${credit.mediaType}/${credit.id}`}>
-                    <div className="cast-photo">
-                      {poster ? <img src={poster} alt="" loading="lazy" /> : <span aria-hidden="true">?</span>}
-                    </div>
-                    <strong>{credit.title}</strong>
-                    {credit.character && <span>as {credit.character}</span>}
-                    {credit.date && <span>{credit.date.slice(0, 4)}</span>}
-                  </Link>
-                  <WatchlistButton tmdbId={credit.id} mediaType={credit.mediaType} title={credit.title} />
-                </li>
-              )
-            })}
-          </ul>
+          <Filmography key={id} credits={credits} />
         )}
       </section>
     </article>
