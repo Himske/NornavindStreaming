@@ -35,7 +35,7 @@ async def _renewal_worker(stop: asyncio.Event) -> None:
         except Exception:
             logger.exception("Failed to process simulated subscription renewals; will retry")
         try:
-            await asyncio.wait_for(stop.wait(), timeout=60)
+            await asyncio.wait_for(stop.wait(), timeout=6 * 60 * 60)
         except TimeoutError:
             pass
 

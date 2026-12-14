@@ -1,7 +1,9 @@
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 from threading import Event
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -45,6 +47,27 @@ def checkout(client, headers, plan_id):
 
 def change_plan(client, headers, plan_id):
     return client.put("/api/subscription/plan", json={"plan_id": plan_id}, headers=headers)
+
+
+def test_renewal_worker_runs_at_startup_and_waits_six_hours(monkeypatch):
+    stop = asyncio.Event()
+    process = Mock()
+    timeouts = []
+
+    async def wait_for_stop(awaitable, timeout):
+        timeouts.append(timeout)
+        if len(timeouts) == 1:
+            awaitable.close()
+            raise TimeoutError
+        stop.set()
+        await awaitable
+
+    monkeypatch.setattr(main_module, "_process_renewals", process)
+    monkeypatch.setattr(main_module.asyncio, "wait_for", wait_for_stop)
+    asyncio.run(main_module._renewal_worker(stop))
+
+    assert process.call_count == 2
+    assert timeouts == [21600, 21600]
 
 
 def test_plans_are_seeded_and_public(subscription_client):
