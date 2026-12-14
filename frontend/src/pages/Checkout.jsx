@@ -77,7 +77,7 @@ export default function Checkout() {
               <button type="button" className="primary-action" onClick={confirm} disabled={busy}>
                 {busy ? 'Processing...' : `Confirm simulated payment (${plan.price} kr)`}
               </button>
-              <p><Link to="/subscription">Cancel and go back</Link></p>
+              <p><Link className="hero-action hero-action-info" to="/subscription">Cancel</Link></p>
             </>
           )}
       </div>
