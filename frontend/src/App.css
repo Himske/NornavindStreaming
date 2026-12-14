@@ -1086,10 +1086,21 @@ a.primary-action {
   padding: 6rem 1.5rem 3rem;
 }
 
+.player-page h1 {
+  margin: .75rem 0 .35rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
+
+.player-notice {
+  color: #bbb;
+}
+
 .player-video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  margin-top: 1.5rem;
   background: #000;
 }
 

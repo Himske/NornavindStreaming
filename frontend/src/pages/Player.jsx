@@ -131,7 +131,7 @@ function PlayerContent({ token, mediaType, rawId, restart, requestedSource }) {
     <section className="player-page">
       <Link to={`/${mediaType === 'tv' ? 'tv' : 'movie'}/${id}`}>&larr; Back to details</Link>
       <h1>Demo player</h1>
-      <p>Playback is simulated. This is {sample ? 'a sample video' : 'a YouTube trailer'}, not the actual movie or show.</p>
+      <p className="player-notice">Playback is simulated. This is {sample ? 'a sample video' : 'a YouTube trailer'}, not the actual movie or show.</p>
       {sourceChanged && <p role="status">The previously watched video is unavailable. Starting the current video from the beginning.</p>}
       {fallback && <p role="status">The trailer is unavailable. Playing the sample video instead.</p>}
       {sample ? (
