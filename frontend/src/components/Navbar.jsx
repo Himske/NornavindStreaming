@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { startTransition, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import SearchBar from './SearchBar'
 
@@ -41,6 +41,14 @@ function UserMenu({ user, onLogout }) {
 
 export default function Navbar() {
   const { status, logout, user } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    startTransition(() => {
+      logout()
+      navigate('/', { replace: true })
+    })
+  }
 
   return (
     <header className="site-header">
@@ -55,7 +63,7 @@ export default function Navbar() {
           {status === 'authenticated' ? (
             <>
               <Link to="/watchlist">Watchlist</Link>
-              <UserMenu user={user} onLogout={logout} />
+              <UserMenu user={user} onLogout={handleLogout} />
             </>
           ) : status === 'anonymous' ? (
             <>

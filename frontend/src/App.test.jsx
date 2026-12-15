@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
+import AuthProvider from './auth/AuthProvider'
 import { AuthContext } from './auth/authContext'
 import { api } from './services/api'
 
@@ -20,8 +21,33 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
+  sessionStorage.clear()
   vi.restoreAllMocks()
   delete globalThis.IS_REACT_ACT_ENVIRONMENT
+})
+
+it.each(['/account', '/subscription'])('logs out from %s and returns home', async (path) => {
+  sessionStorage.setItem('nornavind.session', JSON.stringify({
+    token: 'token', expiresAt: Date.now() + 60000,
+  }))
+  vi.spyOn(api, 'get').mockImplementation(async (endpoint) => {
+    if (endpoint === '/auth/me') {
+      return { data: { id: 1, username: 'alice', email: 'alice@example.com', email_confirmed: true } }
+    }
+    if (endpoint === '/subscription') return { data: null }
+    if (endpoint === '/plans') return { data: [] }
+    return { data: { results: [] } }
+  })
+
+  await act(async () => {
+    root.render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>)
+  })
+  await act(async () => container.querySelector('.user-menu-toggle').click())
+  await act(async () => container.querySelector('.user-menu-list button').click())
+
+  expect(container.textContent).toContain('Stories worth staying in for.')
+  expect(container.querySelector('a[href="/login"]')).not.toBeNull()
+  expect(sessionStorage.getItem('nornavind.session')).toBeNull()
 })
 
 it('loads the new rows independently and retries a failed top-rated request', async () => {
