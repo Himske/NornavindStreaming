@@ -31,8 +31,6 @@ Run these commands from `backend/`:
    uv run alembic upgrade head
    ```
 
-   For an existing unversioned database, follow the baseline procedure below
-   instead. Do not run `upgrade head` against existing unversioned tables.
 4. Start the server:
 
    ```sh
@@ -204,8 +202,8 @@ entries; downgrading it requires removing TV entries first.
 The application and Alembic both use `backend/nornavind.db`, independently of
 the current working directory. The local database is ignored by Git, and SQLite
 foreign keys are enabled. Migrations run explicitly, not at API startup.
-Startup rejects missing, unversioned, or out-of-date databases; it does not
-create tables or modify the schema.
+Startup requires an existing database at the current revision; it does not create
+tables or modify the schema.
 
 For a new database, run `uv run alembic upgrade head` from `backend/`. Run
 `uv run alembic current` to see the revision. For model changes, create a
@@ -332,59 +330,6 @@ erDiagram
         datetime created_at
     }
 ```
-
-### Existing unversioned databases
-
-Do not blindly stamp an existing database or run the initial migration against
-its existing tables. The initial revision `8a728cc66caa` describes the schema
-before Alembic was introduced. Stop the API and all other writers and keep them
-stopped for the entire procedure:
-
-1. Make a separate backup and a working copy using SQLite's backup API. The
-   following PowerShell command refuses to overwrite an existing working copy:
-
-   ```powershell
-   @'
-   import sqlite3
-   from pathlib import Path
-
-   source = Path("nornavind.db")
-   copy = Path("nornavind-baseline-check.db")
-   if not source.is_file() or copy.exists():
-       raise SystemExit("Source is missing or working copy already exists")
-   with sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True) as src:
-       with sqlite3.connect(copy) as dst:
-           src.backup(dst)
-   '@ | uv run python -
-   ```
-
-   Keep a second, separate backup of the original before continuing.
-2. Verify that the working copy matches the initial migration, including all
-   tables, columns, primary keys, foreign keys, and indexes. Inspect the
-   `sqlite_schema` definitions and the initial revision; Alembic's comparison
-   does not detect every constraint or schema difference. While the initial
-   revision is still the latest revision, also run:
-
-   ```powershell
-   uv run alembic -x db_path=nornavind-baseline-check.db stamp 8a728cc66caa
-   uv run alembic -x db_path=nornavind-baseline-check.db check
-   ```
-
-   `-x db_path` targets only that copy; `stamp` changes its revision record
-   without changing its schema. If verification or `check` fails, do not stamp
-   the original. Resolve discrepancies safely first, including missing unique
-   indexes or duplicate usernames/emails. If later revisions exist, compare
-   against the initial revision using a checkout at that revision instead of
-   using `check` against newer models.
-3. Only after verifying the copy and ensuring the original has not changed,
-   record the baseline on the original and apply later migrations:
-
-   ```sh
-   uv run alembic stamp 8a728cc66caa
-   uv run alembic upgrade head
-   ```
-
-   Keep the backup until the upgraded application and data are verified.
 
 Use `get_session` from `app.database.session` as a FastAPI dependency for
 request-scoped database access. Commit writes explicitly; the session closes
