@@ -215,6 +215,124 @@ review and test the generated migration, and run `uv run alembic upgrade head`.
 and models. SQLite batch mode is enabled for autogeneration; review migrations
 that rebuild tables with foreign keys or data carefully and test them on a copy.
 
+### Entity relationship diagram
+
+The diagram shows application tables and database foreign keys. `next_plan_id`
+is optional; the subscription and plan IDs in `subscription_history` are
+snapshot values, not foreign keys. TMDB IDs refer to external content rather
+than local tables. Alembic's `alembic_version` bookkeeping table is omitted.
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : has
+    roles ||--o{ user_roles : assigned
+    users ||--o| email_confirmation_tokens : has
+    users ||--o{ watchlist : saves
+    users ||--o{ watch_history : watches
+    users ||--o{ user_subscriptions : holds
+    subscription_plans ||--o{ user_subscriptions : current_plan
+    subscription_plans o|--o{ user_subscriptions : next_plan
+    users ||--o{ subscription_history : has
+    users ||--o{ payment_transactions : makes
+    user_subscriptions ||--o{ payment_transactions : records
+    subscription_plans ||--o{ payment_transactions : charged_for
+
+    users {
+        int id PK
+        string username UK
+        string email UK
+        string password
+        boolean email_confirmed
+        string phone_number
+        boolean phone_number_confirmed
+        int access_failed_count
+        boolean lockout_enabled
+        datetime lockout_end
+        datetime created_at
+        datetime updated_at
+    }
+    roles {
+        int id PK
+        string name
+        datetime created_at
+        datetime updated_at
+    }
+    user_roles {
+        int user_id PK, FK
+        int role_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+    email_confirmation_tokens {
+        int user_id PK, FK
+        string email
+        string token_hash
+        datetime expires_at
+    }
+    watchlist {
+        int id PK
+        int user_id FK
+        int tmdb_id
+        string media_type
+        datetime added_at
+    }
+    watch_history {
+        int id PK
+        int user_id FK
+        int tmdb_id
+        string media_type
+        string source_key
+        float position_seconds
+        float duration_seconds
+        datetime watched_at
+    }
+    subscription_plans {
+        int id PK
+        string name
+        int price
+        string quality
+        int duration_days
+        datetime created_at
+        datetime updated_at
+    }
+    user_subscriptions {
+        int id PK
+        int user_id FK
+        int plan_id FK
+        int next_plan_id FK
+        date start_date
+        date end_date
+        boolean is_active
+        boolean auto_renew
+        datetime created_at
+        datetime updated_at
+    }
+    subscription_history {
+        int id PK
+        int user_id FK
+        int subscription_id
+        int plan_id
+        string plan_name
+        int plan_price
+        int plan_duration_days
+        date start_date
+        date end_date
+        datetime archived_at
+    }
+    payment_transactions {
+        int id PK
+        string reference UK
+        int user_id FK
+        int subscription_id FK
+        int plan_id FK
+        int amount
+        string currency
+        boolean is_simulated
+        string status
+        datetime created_at
+    }
+```
+
 ### Existing unversioned databases
 
 Do not blindly stamp an existing database or run the initial migration against
