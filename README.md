@@ -23,6 +23,41 @@ the actual movie or show, and does not enforce subscription video quality.
 - **Backend:** FastAPI, SQLAlchemy, SQLite, and Alembic.
 - **Content:** TMDB API; trailers and sample video are hosted by third parties.
 
+## Architecture
+
+The diagram shows the current local development setup. Vite's `/api` proxy is
+used only during development; the browser loads images and demo videos directly
+from their external hosts.
+
+```mermaid
+flowchart LR
+    User[User] --> Browser
+
+    subgraph Browser["Browser"]
+        Frontend["React frontend"]
+    end
+
+    subgraph Local["Local development services"]
+        Proxy["Vite development proxy"]
+        API["FastAPI API"]
+        DB[("SQLite database")]
+        Migrations["Alembic migrations"]
+        Worker["Renewal worker"]
+    end
+
+    Frontend -->|"/api requests"| Proxy
+    Proxy -->|"HTTP"| API
+    API -->|"SQLAlchemy"| DB
+    Migrations -->|"Schema changes"| DB
+    Worker -->|"Simulated renewals"| DB
+    API -->|"Content and trailer metadata"| TMDB["TMDB API"]
+    Frontend -->|"Images"| Images["TMDB images"]
+    Frontend -->|"Trailer or sample playback"| Video["YouTube or MDN"]
+```
+
+See the [backend database diagram](backend/README.md#entity-relationship-diagram)
+for the database tables and relationships.
+
 ## Getting started
 
 Start with the [backend setup guide](backend/README.md#getting-started) to
