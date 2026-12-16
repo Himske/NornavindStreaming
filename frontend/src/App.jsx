@@ -7,6 +7,7 @@ import HeroBanner from './components/HeroBanner'
 import MovieRow from './components/MovieRow'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import SubscriptionRequired from './components/SubscriptionRequired'
 import AdminRoute from './components/AdminRoute'
 import Account from './pages/Account'
 import AdminPlans from './pages/AdminPlans'
@@ -106,6 +107,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/account" element={<Account />} />
             <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/watchlist/subscription-required" element={<SubscriptionRequired feature="add titles to your watchlist" />} />
             <Route path="/checkout/:planId" element={<Checkout />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/player/:mediaType/:id" element={<Player />} />

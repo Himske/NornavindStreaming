@@ -1,27 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
+from app.core.subscription import require_subscription
 from app.database.session import get_session
 from app.models.user import User
 from app.routers.tmdb import ContentId, tmdb_request
 from app.schemas.playback import HistoryCreate, HistoryResponse, MediaType, StreamResponse
 from app.services.playback import list_history, save_progress, select_stream
-from app.services.subscription import get_current_subscription
 from app.services.tmdb import InvalidTMDBResponseError, TMDBService
 
 router = APIRouter(tags=["playback"])
 service = TMDBService()
-
-
-def require_subscription(
-    user: Annotated[User, Depends(get_current_user)], session: Annotated[Session, Depends(get_session)]
-) -> User:
-    if get_current_subscription(session, user.id) is None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="An active subscription is required")
-    return user
 
 
 @router.get("/stream/{media_type}/{content_id}", response_model=StreamResponse, dependencies=[Depends(require_subscription)])

@@ -84,8 +84,9 @@ navigation only; the backend must enforce authorization.
 
 ## Watchlist and history
 
-Signed-in users can add or remove movies and TV shows using **Watchlist** on
-cards and detail pages. These controls are hidden for signed-out visitors.
+Signed-in users with an active subscription can add movies and TV shows using
+**Watchlist** on cards and detail pages. Existing entries can be viewed and
+removed without a subscription. These controls are hidden for signed-out visitors.
 Open `/watchlist` to see saved titles and recent viewing progress. A title whose
 details cannot be loaded can still be removed.
 

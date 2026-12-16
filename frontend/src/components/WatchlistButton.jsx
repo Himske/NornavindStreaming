@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useWatchlist } from '../watchlist/watchlistContext'
 
 export default function WatchlistButton({ tmdbId, mediaType, title }) {
   const { entries, status, loading, error, busy, toggle, retry } = useWatchlist()
   const [actionError, setActionError] = useState('')
+  const navigate = useNavigate()
   if (status !== 'authenticated') return null
   if (loading) return <div className="watchlist-control"><span className="watchlist-status">Loading Watchlist...</span></div>
   if (error) return (
@@ -19,6 +21,10 @@ export default function WatchlistButton({ tmdbId, mediaType, title }) {
     try {
       await toggle(tmdbId, mediaType, entry)
     } catch (error) {
+      if (!entry && error.response?.status === 403) {
+        navigate('/watchlist/subscription-required')
+        return
+      }
       setActionError(error.response?.status === 409
         ? 'Already saved. Refresh your watchlist to update.'
         : 'Unable to update your watchlist. Please try again.')

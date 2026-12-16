@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
+from app.core.subscription import require_subscription
 from app.database.session import get_session
 from app.models.user import User
 from app.schemas.watchlist import WatchlistCreate, WatchlistResponse
@@ -22,7 +23,7 @@ def get_watchlist(
 
 @router.post("", response_model=WatchlistResponse, status_code=status.HTTP_201_CREATED)
 def post_watchlist(
-    data: WatchlistCreate, response: Response, user: Annotated[User, Depends(get_current_user)],
+    data: WatchlistCreate, response: Response, user: Annotated[User, Depends(require_subscription)],
     session: Annotated[Session, Depends(get_session)],
 ) -> WatchlistResponse:
     try:

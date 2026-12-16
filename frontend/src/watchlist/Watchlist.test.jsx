@@ -100,6 +100,23 @@ it('shows mutation errors without falsely marking the title saved', async () => 
   expect(container.querySelector('[aria-label="Add Film to Watchlist"]')).not.toBeNull()
 })
 
+it('shows the subscription prompt when adding without an active subscription', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (url) => {
+    if (url === '/watchlist') return { data: [] }
+    if (url === '/movies/42/cast') return { data: { cast: [] } }
+    return { data: { id: 42, title: 'Film' } }
+  })
+  const post = vi.spyOn(api, 'post').mockRejectedValue({ response: { status: 403 } })
+  await renderApp('/movie/42')
+
+  await act(async () => container.querySelector('[aria-label="Add Film to Watchlist"]').click())
+
+  expect(post).toHaveBeenCalledOnce()
+  expect(container.textContent).toContain('Subscription required')
+  expect(container.textContent).toContain('An active subscription is required to add titles to your watchlist.')
+  expect(container.querySelector('main a[href="/subscription"]').textContent).toBe('View plans')
+})
+
 it('shows saved details and clears a previous user’s list when the session changes', async () => {
   vi.spyOn(api, 'get').mockImplementation(async (url, config) => {
     if (url === '/watchlist') {

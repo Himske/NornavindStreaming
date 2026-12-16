@@ -4,6 +4,7 @@ import { useAuth } from '../auth/authContext'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingSpinner from '../components/LoadingSpinner'
 import SamplePlayer from '../components/SamplePlayer'
+import SubscriptionRequired from '../components/SubscriptionRequired'
 import TrailerPlayer from '../components/TrailerPlayer'
 import { getHistory, getPlayback, saveProgress } from '../services/playback'
 
@@ -98,13 +99,7 @@ function PlayerContent({ token, mediaType, rawId, restart, requestedSource }) {
   if (!valid) return <section className="player-page"><h1>Invalid title</h1><Link to="/">Back to home</Link></section>
   if (state.loading) return <section className="player-page"><LoadingSpinner label="Loading player..." /></section>
   if (state.forbidden) {
-    return (
-      <section className="player-page">
-        <h1>Subscription required</h1>
-        <p>An active subscription is required to use the player.</p>
-        <Link className="primary-action" to="/subscription">View plans</Link>
-      </section>
-    )
+    return <SubscriptionRequired feature="use the player" />
   }
   if (!state.stream) {
     return (

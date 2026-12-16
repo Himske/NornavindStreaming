@@ -185,7 +185,8 @@ is responsible for requests to TMDB.
 ## Watchlist API
 
 All watchlist endpoints require a bearer access token and operate only on the
-authenticated user's entries. `GET /api/watchlist` returns entries with `id`,
+authenticated user's entries. Adding an entry also requires an active subscription;
+viewing and removing entries do not. `GET /api/watchlist` returns entries with `id`,
 `tmdb_id`, `media_type` (`movie` or `tv`), and `added_at`.
 `POST /api/watchlist` accepts `{"tmdb_id": 42, "media_type": "movie"}` and
 returns the created entry (201), or 409 if already saved.
